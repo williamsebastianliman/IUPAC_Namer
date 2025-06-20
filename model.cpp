@@ -4,22 +4,56 @@
 #include "util.h"
 #include <stdlib.h>
 
+//Root and Cursor
 Node *root = NULL;
 Node *cursor = NULL;
 
-static void boundaryDFS(Node *n,int dir){
-    if(!n) return;
-    if(n->coordinateX < mapMinX) mapMinX = n->coordinateX;
-    if(n->coordinateX > mapMaxX) mapMaxX = n->coordinateX;
-    if(n->coordinateY < mapMinY) mapMinY = n->coordinateY;
-    if(n->coordinateY > mapMaxY) mapMaxY = n->coordinateY;
-    if(dir!=DOWN) boundaryDFS(n->up, UP);
-    if(dir!=UP) boundaryDFS(n->down, DOWN);
-    if(dir!=RIGHT) boundaryDFS(n->left, LEFT);
-    if(dir!=LEFT) boundaryDFS(n->right, RIGHT);
+
+//Get Map Boundaries In The Multiple Linked List
+static void boundaryDFS(Node *n, int dir)
+{
+    if(!n)
+	{
+    	return;	
+	}
+    if(n->coordinateX < mapMinX)
+	{
+    	mapMinX = n->coordinateX;	
+	}
+    if(n->coordinateX > mapMaxX)
+	{
+    	mapMaxX = n->coordinateX;	
+	}
+    if(n->coordinateY < mapMinY)
+	{
+		mapMinY = n->coordinateY;	
+	}
+    if(n->coordinateY > mapMaxY)
+	{
+    	mapMaxY = n->coordinateY;	
+	}
+    if(dir!=DOWN)
+	{
+    	boundaryDFS(n->up, UP);	
+	} 
+    if(dir!=UP)
+	{
+    	boundaryDFS(n->down, DOWN);	
+	}
+    if(dir!=RIGHT)
+	{
+		boundaryDFS(n->left, LEFT);	
+	}
+    if(dir!=LEFT)
+	{
+		boundaryDFS(n->right, RIGHT);	
+	}
 }
 
-void computeBoundaries(){
+//Calculate & Normalize Map Boundaries From Negative Based Coord
+//To Array Based Coord
+void computeBoundaries()
+{
     mapMinX = MAP_ROW+1000;
     mapMaxX = -MAP_ROW-1000;
     mapMinY = MAP_COL+1000;
@@ -29,24 +63,45 @@ void computeBoundaries(){
     normalizedBoundariesY = mapMaxY - mapMinY;
 }
 
-static void loadDFS(Node *n,int dir){
-    if(!n) return;
+//Load Current Node to The Logic Map
+static void loadDFS(Node *n,int dir)
+{
+    if(!n)
+	{
+		return;	
+	}
     int nx = normalizeX(n->coordinateX);
     int ny = normalizeY(n->coordinateY);
     logicMap[ny][nx] = n;
-    if(dir!=DOWN) loadDFS(n->up, UP);
-    if(dir!=UP) loadDFS(n->down, DOWN);
-    if(dir!=RIGHT) loadDFS(n->left, LEFT);
-    if(dir!=LEFT) loadDFS(n->right, RIGHT);
+    if(dir!=DOWN)
+	{
+		loadDFS(n->up, UP);	
+	}
+    if(dir!=UP)
+	{
+    	loadDFS(n->down, DOWN);	
+	} 
+    if(dir!=RIGHT)
+	{
+    	loadDFS(n->left, LEFT);	
+	}
+    if(dir!=LEFT)
+	{
+    	loadDFS(n->right, RIGHT);	
+	}
 }
 
-void loadModel(){
+//Load Multiple Linked List Model to Map
+void loadModel()
+{
     initMap();
     computeBoundaries();
     loadDFS(root, NONE);
 }
 
-static Node* createNewNode(int h){
+//Function to Create New Node Object
+static Node* createNewNode(int h)
+{
     Node* n = (Node*)malloc(sizeof *n);
     n->hydrogenCount = h;
     n->up = n->down = n->left = n->right = NULL;
@@ -56,11 +111,18 @@ static Node* createNewNode(int h){
     return n;
 }
 
-Node* insertModel(Node *at,int dir,int h){
+
+//Insert Node into Multiple Linked List
+Node* insertModel(Node *at,int dir,int h)
+{
+	//Recalculate Map Boundaries
     computeBoundaries();
+    
+    //Load Multiple Linked List to Map Array
     loadModel();
     Node* newN = createNewNode(h);
-    if(!root){
+    if(!root)
+	{
         root = newN;
         cursor = root;
         insertCoordinate(0,0,root);
@@ -68,7 +130,8 @@ Node* insertModel(Node *at,int dir,int h){
     }
     int x = at->coordinateX, y = at->coordinateY;
     bool ok = false;
-    switch(dir){
+    switch(dir)
+	{
         case UP:
             if(!searchCoordinate(x,y+1)){
                 newN->coordinateX = x;
@@ -106,13 +169,14 @@ Node* insertModel(Node *at,int dir,int h){
             }
             break;
     }
-    if(ok){
+    if(ok)
+	{
         newN->hydrogenCount = 3;
         at->hydrogenCount--;
         newN->backtrack = at;
         insertCoordinate(newN->coordinateX,newN->coordinateY,newN);
         return newN;
     }
-    free(newN);
+//    free(newN);
     return NULL;
 }

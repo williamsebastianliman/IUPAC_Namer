@@ -11,6 +11,12 @@
 
 extern Node *cursor;
 
+//Init Camera Have 4 Parameter:
+//(X, Y): Top Left Position of The Camera
+//Width: Width of The Camera (Horizontal Size)
+//Height: Height  of The Camera (Vertical Size)
+
+//Function: To Initialize New Camera
 Camera* initCamera(int x,int y,int w,int h){
     Camera *c = (Camera*)malloc(sizeof *c);
     c->cameraX = x; c->cameraY = y;
@@ -18,6 +24,11 @@ Camera* initCamera(int x,int y,int w,int h){
     return c;
 }
 
+//Focus Camera Have 1 Parameter:
+//Cam: Camera You Want to Initialize
+
+//Function: Focus the Camera to Show Cursor Position
+//In The Middle
 void focusCamera(Camera *cam){
     int nx = normalizeX(cursor->coordinateX);
     int ny = normalizeY(cursor->coordinateY);
@@ -27,34 +38,56 @@ void focusCamera(Camera *cam){
     cam->cameraY = cy<0?0:cy;
 }
 
-void moveCamera(Camera *cam){
-    while(1){
+//Move Camera Have 1 Parameter:
+//Cam: Camera You Want to Move Around
+
+//Function: Move Camera Around and Carbon Placing Control
+void moveCamera(Camera *cam)
+{
+    while(1)
+	{
+		getLongestChainAll();
         renderCamera(cam);
         char k = getch();
         if(k=='w') cam->cameraY--;
-        else if(k=='s') cam->cameraY++;
-        else if(k=='a') cam->cameraX--;
-        else if(k=='d') cam->cameraX++;
-        else if(k=='i'){
+        else if(k=='s')
+		{
+        	cam->cameraY++;	
+		}
+        else if(k=='a')
+		{
+        	cam->cameraX--;	
+		} 
+        else if(k=='d')
+		{
+        	cam->cameraX++;	
+		}
+        else if(k=='i')
+		{
             if(cursor->up) cursor = cursor->up;
             else if(insertModel(cursor,UP,1)) cursor = cursor->up;
         }
-        else if(k=='k'){
+        else if(k=='k')
+		{
             if(cursor->down) cursor = cursor->down;
             else if(insertModel(cursor,DOWN,1)) cursor = cursor->down;
         }
-        else if(k=='j'){
+        else if(k=='j')
+		{
             if(cursor->left) cursor = cursor->left;
             else if(insertModel(cursor,LEFT,1)) cursor = cursor->left;
         }
-        else if(k=='l'){
+        else if(k=='l')
+		{
             if(cursor->right) cursor = cursor->right;
             else if(insertModel(cursor,RIGHT,1)) cursor = cursor->right;
         }
-        else if(k==' '){
+        else if(k==' ')
+		{
             focusCamera(cam);
         }
-        else if(k=='e'){
+        else if(k=='e')
+		{
             getLongestChainAll();
         }
         if(strchr("ijkl",k)){

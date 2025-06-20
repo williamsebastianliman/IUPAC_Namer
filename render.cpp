@@ -8,66 +8,119 @@
 
 extern Node *cursor;
 
-static void gotoxy(int x, int y) {
+static void gotoxy(int x, int y) 
+{
     COORD c = { (SHORT)x, (SHORT)y };
     SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), c);
 }
 
-void drawCell(Node *n, int x, int y, int g, Camera *cam) {
+//Draw Cell On Screen Coordinate
+void drawCell(Node *n, int x, int y, int g, Camera *cam) 
+{
     int normH = cam->cameraHeight * (CELL_HEIGHT  + VERTICAL_GAP);
     int normW = cam->cameraWidth  * (CELL_WIDTH   + HORIZONTAL_GAP);
     int ox    = x * (CELL_WIDTH   + HORIZONTAL_GAP);
     int oy    = y * (CELL_HEIGHT  + VERTICAL_GAP);
 
-    const char *col = (n==cursor) 
-        ? RED 
-        : (n->isPrime ? YELLOW : RESET);
-    printf("%s", col);
+	const char * col;
+	
+	if(n==cursor)
+	{
+		col = RED;
+	}
+	else if(n->isPrime)
+	{
+		col = YELLOW;
+	}
+	else
+	{
+		col = RESET;
+	}
+	printf("%s", col);
 
-    for (int i = 0; i < CELL_HEIGHT; ++i) {
-        for (int j = 0; j < CELL_WIDTH; ++j) {
+    for (int i = 0; i < CELL_HEIGHT; ++i) 
+	{
+        for (int j = 0; j < CELL_WIDTH; ++j) 
+		{
             int sx = ox + j + g;
             int sy = oy + i + g;
             gotoxy(sx, sy);
+            
+            //Detect Corner
             if ((i == 0 || i == CELL_HEIGHT-1) && (j == 0 || j == CELL_WIDTH-1))
-                printf("+");
+            {
+            	printf("+");
+			}
+            
+			//Detect Horizontal Non-Edge    
             else if (i == 0 || i == CELL_HEIGHT-1)
-                printf("-");
+            {
+            	printf("-");
+			}
+            
+            //Detect Vertical Non-Edge
             else if (j == 0 || j == CELL_WIDTH-1)
-                printf("|");
+            {
+            	printf("|");
+			}
+			
+			//Beside That Print Empty Character
             else
-                printf(" ");
+            {
+            	printf(" ");
+			}
         }
     }
 
+	//Calculate Mid Point To Insert The Carbon
     int midX = ox + CELL_WIDTH/2;
     int midY = oy + CELL_HEIGHT/2;
     gotoxy(midX + g - 1, midY + g);
     printf("%s" RESET, countToCarbon(n->hydrogenCount));
     
-    if (n->right && n->right != n->backtrack) {
-        for (int bx = ox + CELL_WIDTH; bx <= ox + CELL_WIDTH + HORIZONTAL_GAP; ++bx) {
+    int backtrackY = midY+1;
+    gotoxy(midX + g -1, backtrackY+g); 
+    if(n->backtrack2)
+    {
+    	printf("%d %d", n->backtrack2->coordinateX, n->coordinateX);
+	}
+    gotoxy(midX + g -1, backtrackY+g+1); 
+    if(n->backtrack2)
+    {
+    	printf("%d %d", n->backtrack2->coordinateY, n->coordinateY);
+	}
+	
+    //Draw The Cell Connection To Other Cell
+    if (n->right && n->right != n->backtrack) 
+	{
+        for (int bx = ox + CELL_WIDTH; bx <= ox + CELL_WIDTH + HORIZONTAL_GAP; ++bx) 
+		{
             int sx = bx + g;
             int sy = midY + g;
-            if (sx >= 1 && sx <= normW && sy >= 1 && sy <= normH) {
+            if (sx >= 1 && sx <= normW && sy >= 1 && sy <= normH)
+			{
+                gotoxy(sx, sy);
+                printf("-");
+            }
+        }
+    }
+	
+    if (n->left && n->left != n->backtrack) 
+	{
+        for (int bx = ox - 1; bx >= ox - HORIZONTAL_GAP; --bx) 
+		{
+            int sx = bx + g;
+            int sy = midY + g;
+            if (sx >= 1 && sx <= normW && sy >= 1 && sy <= normH) 
+			{
                 gotoxy(sx, sy);
                 printf("-");
             }
         }
     }
 
-    if (n->left && n->left != n->backtrack) {
-        for (int bx = ox - 1; bx >= ox - HORIZONTAL_GAP; --bx) {
-            int sx = bx + g;
-            int sy = midY + g;
-            if (sx >= 1 && sx <= normW && sy >= 1 && sy <= normH) {
-                gotoxy(sx, sy);
-                printf("-");
-            }
-        }
-    }
-
-    if (n->up && n->up != n->backtrack) {
+    if (n->up && n->up != n->backtrack) 
+	{
         for (int by = oy - 1; by >= oy - VERTICAL_GAP; --by) {
             int sx = midX + g;
             int sy = by + g;
@@ -90,6 +143,7 @@ void drawCell(Node *n, int x, int y, int g, Camera *cam) {
     }
 }
 
+//Reset Rendered Screen
 void clearCamera(Camera *cam) {
     int h = cam->cameraHeight * (CELL_HEIGHT  + VERTICAL_GAP);
     int w = cam->cameraWidth  * (CELL_WIDTH   + HORIZONTAL_GAP);
@@ -100,26 +154,38 @@ void clearCamera(Camera *cam) {
         }
 }
 
-void renderCamera(Camera *cam) {
+//Render Visual In The Camera
+void renderCamera(Camera *cam) 
+{
+	//Calculate Real Camera Height and Width
     int h = cam->cameraHeight * (CELL_HEIGHT  + VERTICAL_GAP);
     int w = cam->cameraWidth  * (CELL_WIDTH   + HORIZONTAL_GAP);
 
-    for (int i = 0; i < h+2; ++i) {
-        for (int j = 0; j < w+2; ++j) {
-            if (i==0 || j==0 || i==h+1 || j==w+1) {
+	//Render The Border
+    for (int i = 0; i < h+2; ++i) 
+	{
+        for (int j = 0; j < w+2; ++j) 
+		{
+            if (i==0 || j==0 || i==h+1 || j==w+1) 
+			{
                 gotoxy(j, i);
                 printf("%c", 219);
             }
         }
     }
 
+	//Clear Camera
     clearCamera(cam);
 
+	//For Loop All Pixel and Draw Cell Based on Logic Map
     int minY = cam->cameraY;
     int minX = cam->cameraX;
-    for (int i = minY; i < minY + cam->cameraHeight; ++i) {
-        for (int j = minX; j < minX + cam->cameraWidth; ++j) {
-            if (i >= 0 && i < MAP_ROW && j >= 0 && j < MAP_COL && logicMap[i][j]) {
+    for (int i = minY; i < minY + cam->cameraHeight; ++i) 
+	{
+        for (int j = minX; j < minX + cam->cameraWidth; ++j) 
+		{
+            if (i >= 0 && i < MAP_ROW && j >= 0 && j < MAP_COL && logicMap[i][j]) 
+			{
                 drawCell(logicMap[i][j], j - minX, i - minY, 1, cam);
             }
         }

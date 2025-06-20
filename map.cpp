@@ -2,6 +2,7 @@
 #include "map.h"
 #include <stdlib.h>
 
+//Logic Map Is The Map That Get Rendered in Render.cpp
 Node *logicMap[1001][1001];
 int mapMinX = MAP_ROW+1000, mapMaxX = -MAP_ROW-1000;
 int mapMinY = MAP_COL+1000, mapMaxY = -MAP_COL-1000;

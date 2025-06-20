@@ -4,6 +4,7 @@
 
 #include <stdbool.h>
 
+//Multiple Linkedlist Node
 typedef struct node {
     int coordinateX, coordinateY;
     int hydrogenCount;
@@ -12,32 +13,46 @@ typedef struct node {
     struct node *backtrack, *backtrack2;
 } Node;
 
+//Hashtable Node
 typedef struct tableNode {
     Node *node;
     struct tableNode *next, *prev;
 } TableNode;
 
+//Individual Carbon Node In Chain
 typedef struct chainNode {
     Node *savedNode;
     struct chainNode *next, *prev;
 } ChainNode;
 
+//Node Saving Whole Carbon Chain
 typedef struct masterChainNode {
     int length;
     ChainNode *chainHead, *chainTail;
     struct masterChainNode *next, *prev;
 } MasterChainNode;
 
+//Camera Struct
 typedef struct camera {
     int cameraX, cameraY;
     int cameraWidth, cameraHeight;
 } Camera;
 
+
+//Multiple Linked List Root
 extern Node *root;
+
+//Cursor Pointing To a Node
 extern Node *cursor;
+
+//Logic Map to Save Carbon Map
 extern Node *logicMap[1001][1001];
+
+//Map Boundaries
 extern int mapMinX, mapMaxX;
 extern int mapMinY, mapMaxY;
+
+
 extern int normalizedBoundariesX, normalizedBoundariesY;
 extern TableNode *coordinate_table_head[];
 extern TableNode *coordinate_table_tail[];
