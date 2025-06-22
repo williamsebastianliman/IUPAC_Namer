@@ -4,6 +4,7 @@
 
 #include "types.h"
 
-void getLongestChainAll(void);
+void getLongestChainAll(Node* roots, int deg,ChainSummary* currentSummary);
+void annotateModel(Node* roots);
 
 #endif

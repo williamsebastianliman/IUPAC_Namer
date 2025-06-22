@@ -1,8 +1,12 @@
+#include "types.h"
 #include "config.h"
+
 #include "map.h"
 #include "model.h"
 #include "render.h"
+
 #include "chain.h"
+
 #include "camera.h"
 #include <windows.h>
 #include <conio.h>

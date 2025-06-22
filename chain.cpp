@@ -11,6 +11,11 @@
 static Node*  bestChain[MAX_CARBONS];
 static int    bestChainLen;
 
+Node* activeRoots[1001];
+ChainSummary* activeSummaries[1001];
+int activeRootsSize = 0;
+int currentDeg = 1;
+bool rootRemaining = true;
 
 static void gotoxy(int x, int y) 
 {
@@ -206,7 +211,7 @@ static void dfs_chain(Node *current, Node *parent, Node *path[], int pathLen) {
     for (int i = 0; i < 4; i++) 
 	{
         Node *nb = neighbors[i];
-        if (nb && nb != parent) 
+        if (nb && nb != parent && nb->isPrime == false) 
 		{
             isLeaf = false;
             dfs_chain(nb, current, path, pathLen);
@@ -315,41 +320,39 @@ int listBranchCounter(MasterChainNode* chain)
 	resetTempPrime(chain);
 	return totalBranchCount;
 }
-bool isNodeHaveBranch(Node* node)
-{
-	if(node->up!=NULL && node->up->tempPrime == false)
-	{
-		return true;
-	}
-	if(node->down!=NULL && node->down->tempPrime == false)
-	{
-		return true;
-	}
-	if(node->left!=NULL && node->left->tempPrime == false)
-	{
-		return true;
-	}
-	if(node->right!=NULL && node->right->tempPrime == false)
-	{
-		return true;
-	}
-	return false;
-}
 //Chain Numbering Section
+void debugMasterChainNode(MasterChainNode* masterChainNode)
+{
+	ChainNode* chainNode = masterChainNode->chainHead;
+	while(chainNode!=NULL)
+	{
+		printf("%d %d;", chainNode->savedNode->coordinateX, chainNode->savedNode->coordinateY);
+		chainNode = chainNode->next;
+	}
+}
 bool giveBestNumberToChain(MasterChainNode* masterChainNode, int *idxNum)
 {
+	makeTempPrime(masterChainNode);
 	bool isLeft = true;
+	gotoxy(0,45);
+	printf("master node: ");
+	debugMasterChainNode(masterChainNode);
 	ChainNode* headNode = masterChainNode->chainHead;
+	
 	//Left Numbering
 	int leftArrNum[1001];
 	int leftSize = 0;
 	int currentLeftIdx = 1;
 	while(headNode!=NULL)
 	{
-		if(isNodeHaveBranch(headNode->savedNode))
+		int bc = nodeBranchCounter(headNode->savedNode);
+		if(bc>0)
 		{
-			leftArrNum[leftSize] = currentLeftIdx;
-			leftSize++;
+			for(int i=0;i<bc;i++)
+			{
+				leftArrNum[leftSize] = currentLeftIdx;
+				leftSize++;
+			}
 		}
 		currentLeftIdx++;
 		headNode = headNode->next;
@@ -361,29 +364,52 @@ bool giveBestNumberToChain(MasterChainNode* masterChainNode, int *idxNum)
 	int currentRightIdx = 1;
 	while(tailNode!=NULL)
 	{
-		if(isNodeHaveBranch(tailNode->savedNode))
+		int bc = nodeBranchCounter(tailNode->savedNode);
+		if(bc>0)
 		{
-			rightArrNum[rightSize] = currentRightIdx;
-			rightSize++;
+			for(int i=0;i<bc;i++)
+			{
+				rightArrNum[rightSize] = currentRightIdx;
+				rightSize++;
+			}
 		}
 		currentRightIdx++;
 		tailNode = tailNode->prev;
+	}
+	gotoxy(0,43);
+	printf("left: ");
+	for(int i=0;i<10;i++)
+	{
+		printf("%d ", leftArrNum[i]);
+	}
+	gotoxy(0,44);
+	printf("right: ");
+	for(int i=0;i<10;i++)
+	{
+		printf("%d ", rightArrNum[i]);
 	}
 	for(int i=0;i<leftSize;i++)
 	{
 		if(leftArrNum[i]<rightArrNum[i])
 		{
 			isLeft = true;
-			idxNum = leftArrNum;
+			for(int j=0;j<leftSize;j++)
+			{
+				idxNum[j] = leftArrNum[j];
+			}
 			break;
 		}
 		else if(rightArrNum[i]>leftArrNum[i])
 		{
 			isLeft = false;
-			idxNum = rightArrNum;
+			for(int j=0;j<rightSize;j++)
+			{
+				idxNum[j] = rightArrNum[j];
+			}
 			break;
 		}
 	}
+	resetTempPrime(masterChainNode);
 	return isLeft;
 }
 
@@ -392,6 +418,7 @@ SmallestNodePack* createNewSmallestNodePack(MasterChainNode* masterChainNode, in
 	SmallestNodePack* newNodePack = (SmallestNodePack*)malloc(sizeof(SmallestNodePack));
 	newNodePack->arr = arr;
 	newNodePack->masterChainNode = masterChainNode;
+	return newNodePack;
 }
 
 MasterChainNode* chainTiebreaker()
@@ -436,7 +463,7 @@ MasterChainNode* chainTiebreaker()
 	}
 	gotoxy(0,42);
 	printf("max branch: %d %d", bestBranchCount, realBranchCountBestChainSize);
-	if(branchCountBestChainSize == 1)
+	if(realBranchCountBestChainSize == 1)
 	{
 		return real_best_chain_branch_count[0];
 	}
@@ -454,27 +481,169 @@ MasterChainNode* chainTiebreaker()
 	mergeSort2D(chainNumberTable,0,chainNumberTableSize-1, bestBranchCount);
 	return chainNumberTable[0]->masterChainNode;
 }
-void getLongestChainAll() {
-    resetBacktrack(root, NONE);
+ChainSummary* createNewChainSummary()
+{
+	ChainSummary* newChainSummary = (ChainSummary*)malloc(sizeof(ChainSummary));
+	newChainSummary->branchCount = 0;
+	newChainSummary->isEnd = false;
+	return newChainSummary;
+}
+void initializeBranchRoot(Node* node)
+{
+	if(node->up&&node->up->isPrime!=NULL)
+	{
+		activeRoots[activeRootsSize] = node->up;
+		activeSummaries[activeRootsSize] = createNewChainSummary();
+		activeRootsSize++;			
+	}
+	if(node->down&&node->down->isPrime!=NULL)
+	{
+		activeRoots[activeRootsSize] = node->down;
+		activeSummaries[activeRootsSize] = createNewChainSummary();
+		activeRootsSize++;			
+	}
+	if(node->left&&node->left->isPrime!=NULL)
+	{
+		activeRoots[activeRootsSize] = node->left;
+		activeSummaries[activeRootsSize] = createNewChainSummary();
+		activeRootsSize++;			
+	}
+	if(node->right&&node->right->isPrime!=NULL)
+	{
+		activeRoots[activeRootsSize] = node->right;
+		activeSummaries[activeRootsSize] = createNewChainSummary();
+		activeRootsSize++;			
+	}
+	
+}
+bool isEndChain(MasterChainNode* masterNode)
+{
+	ChainNode* temp = masterNode->chainHead;
+	bool streakEmpty = true;
+	while(temp!=NULL)
+	{
+		if(temp->savedNode->up!=NULL||temp->savedNode->left!=NULL||temp->savedNode->down!=NULL||temp->savedNode->right!=NULL)
+		{
+			return false;
+		}
+		temp = temp->next;
+	}
+	return true;
+}
+
+//Enrich Summary Must Be Called After IsPrime Is Already Set
+void enrichSummary(MasterChainNode* masterNode, ChainSummary* currentSummary)
+{
+	int numIdx[1001];
+	int min = activeRootsSize;
+	
+	bool isLeft = giveBestNumberToChain(masterNode, numIdx);
+	gotoxy(0,49);
+	printf("isLeft: %d", isLeft);
+	if(isLeft)
+	{
+		ChainNode* temp = masterNode->chainHead;
+		while(temp!=NULL)
+		{
+			initializeBranchRoot(temp->savedNode);
+			temp = temp->next;
+		}
+	}
+	else
+	{
+		ChainNode* temp = masterNode->chainTail;
+		while(temp!=NULL)
+		{
+			initializeBranchRoot(temp->savedNode);
+			temp = temp->prev;
+		}
+	}
+	int max = activeRootsSize;
+	//Set Chain Summaries
+	for(int i=min+1;i<max;i++)
+	{
+		currentSummary->chainSummaries[currentSummary->branchCount] = activeSummaries[i];
+		currentSummary->branchCount++;
+	}
+	//Set Branch Index
+	for(int i=0;i<currentSummary->branchCount;i++)
+	{
+		currentSummary->branchIdx[i] = numIdx[i];
+	}
+	//Set Chain Ending Status
+	currentSummary->isEnd = isEndChain(masterNode);
+}
+void getLongestChainAll(Node* roots, int deg, ChainSummary* currentSummary) {
+    resetBacktrack(roots, NONE);
     resetHashTable();
     maxChainLength = 0;
     bestChainLen   = 0;
 
     edgeNodeIndex = 0;
-    get_all_edge_carbon(root, NONE);
-
+    get_all_edge_carbon(roots, NONE);
+	
     for (int i = 0; i < edgeNodeIndex; i++) 
 	{
         Node *path[MAX_CARBONS];
         dfs_chain(edgeNode[i], NULL, path, 0);
     }
+    
 	MasterChainNode* bestChain = chainTiebreaker();
 	ChainNode* tempNode = bestChain->chainHead;
+	
+	int carbonCount = 0;
 	while(tempNode!=NULL)
 	{
+		tempNode->savedNode->deegre = deg;
 		tempNode->savedNode->isPrime = true;
-		tempNode = tempNode->next;	
+		tempNode = tempNode->next;
+		carbonCount++;	
 	}
-
+	
+	currentSummary->carbonCount = carbonCount;
+	
+	enrichSummary(bestChain,currentSummary);
     maxChainLength = bestChainLen;
+}
+void resetAnnotation()
+{
+	activeRootsSize = 0;
+	currentDeg = 1;
+	rootRemaining = true;
+}
+void annotateModel(Node* roots)
+{
+	//Reset Chain Summary and Active Root
+	resetAnnotation();
+	
+	//Initialize First Root
+	activeRoots[0] = roots;
+	activeSummaries[0] = createNewChainSummary();
+	activeRootsSize++;
+	
+	int count_test = 0;
+	
+	while(rootRemaining)
+	{
+		gotoxy(0,47);
+		printf("test: %d\n",count_test);
+		count_test++;
+		bool isFound = false;
+		for(int i=0;i<activeRootsSize;i++)
+		{
+			if(activeRoots[i]->deegre == currentDeg)
+			{
+				gotoxy(0,48);
+				printf("AAA!\n");
+				isFound = true;
+				getLongestChainAll(activeRoots[i], currentDeg, activeSummaries[i]);	
+			}	
+		}
+		
+		if(!isFound)
+		{
+			break;
+		}
+		currentDeg++;
+	}
 }

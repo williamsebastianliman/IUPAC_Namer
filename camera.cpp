@@ -46,7 +46,7 @@ void moveCamera(Camera *cam)
 {
     while(1)
 	{
-		getLongestChainAll();
+//		annotateModel(root);
         renderCamera(cam);
         char k = getch();
         if(k=='w') cam->cameraY--;
@@ -88,7 +88,7 @@ void moveCamera(Camera *cam)
         }
         else if(k=='e')
 		{
-            getLongestChainAll();
+            annotateModel(root);
         }
         if(strchr("ijkl",k)){
             initMap();

@@ -1,4 +1,4 @@
-# Project: CH2 Core
+# Project: CH2Core
 # Makefile created by Dev-C++ 5.11
 
 CPP      = g++.exe

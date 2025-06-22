@@ -2,6 +2,7 @@
 #define UTIL_H
 #include "types.h"
 
+
 int normalizeX(int x);
 int normalizeY(int y);
 char* countToCarbon(int hydrogenCount);

@@ -2,6 +2,7 @@
 #include "map.h"
 #include "config.h"
 #include "util.h"
+#include "types.h"
 #include <stdlib.h>
 
 //Root and Cursor
@@ -103,6 +104,7 @@ void loadModel()
 static Node* createNewNode(int h)
 {
     Node* n = (Node*)malloc(sizeof *n);
+    n->deegre = 1;
     n->hydrogenCount = h;
     n->up = n->down = n->left = n->right = NULL;
     n->backtrack = n->backtrack2 = NULL;

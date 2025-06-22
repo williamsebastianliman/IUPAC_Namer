@@ -6,6 +6,7 @@
 
 //Multiple Linkedlist Node
 typedef struct node {
+	int deegre;
     int coordinateX, coordinateY;
     int hydrogenCount;
     bool isPrime;
@@ -41,17 +42,18 @@ typedef struct camera {
 
 //SmallestNodePack Struct
 typedef struct SmallestNodePack {
-	MasterChainNode *masterChainNode;
+	MasterChainNode* masterChainNode;
 	int* arr;
-};
+} SmallestNodePack;
 
 typedef struct ChainSummary{
 	int carbonCount;
 	int branchIdx[1001];
 	bool isEnd;
-	ChainSummary* chainSummaries[1001];
+	struct ChainSummary* chainSummaries[1001];
+	int branchCount;
 	char name[1001];
-};
+} ChainSummary;
 
 //Multiple Linked List Root
 extern Node *root;
