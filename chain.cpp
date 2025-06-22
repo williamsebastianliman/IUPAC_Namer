@@ -2,10 +2,11 @@
 #include "chain.h"
 #include "model.h"
 #include "config.h"
+#include "util.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <windows.h>
-#define MAX_CARBONS 1001
+#define MAX_CARBONS 10001
 
 static Node*  bestChain[MAX_CARBONS];
 static int    bestChainLen;
@@ -188,7 +189,7 @@ void debug_hash_table()
 			ChainNode* temp2 = temp->chainHead;
 			while (temp2 != NULL)
 			{
-				printf("%d %d %d;",temp2->savedNode->hydrogenCount, temp2->savedNode->isPrime, temp->length);
+				printf("%d %d;",temp2->savedNode->coordinateX, temp2->savedNode->coordinateY);
 				temp2 = temp2->next;
 			}
 			printf(" --> ");
@@ -202,42 +203,278 @@ static void dfs_chain(Node *current, Node *parent, Node *path[], int pathLen) {
 
     bool isLeaf = true;
     Node *neighbors[4] = { current->up, current->down, current->left, current->right };
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 4; i++) 
+	{
         Node *nb = neighbors[i];
-        if (nb && nb != parent) {
+        if (nb && nb != parent) 
+		{
             isLeaf = false;
             dfs_chain(nb, current, path, pathLen);
         }
     }
 
-    if (isLeaf) {
-        if (pathLen > bestChainLen) {
-            bestChainLen = pathLen;
+    if (isLeaf) 
+	{
+        if (pathLen >= bestChainLen) 
+		{
+			bestChainLen = pathLen;
+			//Create Master Node
+        	MasterChainNode* newMasterChainNode = createNewMasterChainNode(pathLen);
+        	int hashIdx = lengthHash(pathLen);
+        	
+        	//Push Tail to Hash Table
+        	if(chain_table_head[hashIdx] == NULL)
+        	{
+        		chain_table_head[hashIdx] = chain_table_tail[hashIdx] = newMasterChainNode;
+			}
+			else
+			{
+				chain_table_tail[hashIdx]->next = newMasterChainNode;
+				newMasterChainNode->prev = chain_table_tail[hashIdx];
+				chain_table_tail[hashIdx] = newMasterChainNode;	
+			}
+            
             for (int i = 0; i < pathLen; i++)
-                bestChain[i] = path[i];
+            {
+            	insertCarbonToChain(path[i], newMasterChainNode);
+            	bestChain[i] = path[i];
+			}
         }
     }
 }
+MasterChainNode* maxChainArr[10001];
+int getMaxChainListSize(int length)
+{
+	int currentSize = 0;
+	int hashIdx = lengthHash(length);
+	MasterChainNode* temp = chain_table_head[hashIdx];
+	while(temp!=NULL)
+	{
+		if(temp->length == length)
+		{
+			maxChainArr[currentSize] = temp;
+			currentSize++;
+		}
+		temp = temp->next;
+	}
+	return currentSize;
+}
+
+void makeTempPrime(MasterChainNode* masterNode)
+{
+	ChainNode* temp = masterNode->chainHead;
+	while(temp!=NULL)
+	{
+		temp->savedNode->tempPrime = true;
+		temp = temp->next;
+	}
+}
+void resetTempPrime(MasterChainNode* masterNode)
+{
+	ChainNode* temp = masterNode->chainHead;
+	while(temp!=NULL)
+	{
+		temp->savedNode->tempPrime = false;
+		temp = temp->next;
+	}
+}
+
+int nodeBranchCounter(Node* node)
+{
+	int branchCount = 0;
+	if(node->up!=NULL && node->up->tempPrime == false)
+	{
+		branchCount++;
+	}
+	if(node->down!=NULL && node->down->tempPrime == false)
+	{
+		branchCount++;
+	}
+	if(node->left!=NULL && node->left->tempPrime == false)
+	{
+		branchCount++;
+	}
+	if(node->right!=NULL && node->right->tempPrime == false)
+	{
+		branchCount++;
+	}
+	return branchCount;
+}
+
+int listBranchCounter(MasterChainNode* chain)
+{
+	int totalBranchCount = 0;
+	makeTempPrime(chain);
+	ChainNode* temp = chain->chainHead;
+	while(temp != NULL)
+	{
+		int bc = nodeBranchCounter(temp->savedNode);
+		totalBranchCount+=bc;
+		temp=temp->next;
+	}
+	resetTempPrime(chain);
+	return totalBranchCount;
+}
+bool isNodeHaveBranch(Node* node)
+{
+	if(node->up!=NULL && node->up->tempPrime == false)
+	{
+		return true;
+	}
+	if(node->down!=NULL && node->down->tempPrime == false)
+	{
+		return true;
+	}
+	if(node->left!=NULL && node->left->tempPrime == false)
+	{
+		return true;
+	}
+	if(node->right!=NULL && node->right->tempPrime == false)
+	{
+		return true;
+	}
+	return false;
+}
+//Chain Numbering Section
+bool giveBestNumberToChain(MasterChainNode* masterChainNode, int *idxNum)
+{
+	bool isLeft = true;
+	ChainNode* headNode = masterChainNode->chainHead;
+	//Left Numbering
+	int leftArrNum[1001];
+	int leftSize = 0;
+	int currentLeftIdx = 1;
+	while(headNode!=NULL)
+	{
+		if(isNodeHaveBranch(headNode->savedNode))
+		{
+			leftArrNum[leftSize] = currentLeftIdx;
+			leftSize++;
+		}
+		currentLeftIdx++;
+		headNode = headNode->next;
+	}
+	//Right Numbering
+	ChainNode* tailNode = masterChainNode->chainTail;
+	int rightArrNum[1001];
+	int rightSize = 0;
+	int currentRightIdx = 1;
+	while(tailNode!=NULL)
+	{
+		if(isNodeHaveBranch(tailNode->savedNode))
+		{
+			rightArrNum[rightSize] = currentRightIdx;
+			rightSize++;
+		}
+		currentRightIdx++;
+		tailNode = tailNode->prev;
+	}
+	for(int i=0;i<leftSize;i++)
+	{
+		if(leftArrNum[i]<rightArrNum[i])
+		{
+			isLeft = true;
+			idxNum = leftArrNum;
+			break;
+		}
+		else if(rightArrNum[i]>leftArrNum[i])
+		{
+			isLeft = false;
+			idxNum = rightArrNum;
+			break;
+		}
+	}
+	return isLeft;
+}
+
+SmallestNodePack* createNewSmallestNodePack(MasterChainNode* masterChainNode, int* arr)
+{
+	SmallestNodePack* newNodePack = (SmallestNodePack*)malloc(sizeof(SmallestNodePack));
+	newNodePack->arr = arr;
+	newNodePack->masterChainNode = masterChainNode;
+}
+
+MasterChainNode* chainTiebreaker()
+{
+	gotoxy(0,35);
+	debug_hash_table();
+	
+	//Choose Chain Based On Branch Counter
+	int branchCountBestChainSize = 0;
+	MasterChainNode* best_chain_branch_count[1001];
+	int branchRank[1001];
+	int bestBranchCount = -1;
+	
+	int size = getMaxChainListSize(bestChainLen);
+//	gotoxy(0,37);
+//	printf("size count: %d\n", size);
+	if(size == 1)
+	{
+		return maxChainArr[0];
+	}
+	for(int i=0;i<size;i++)
+	{
+		int bcCount = listBranchCounter(maxChainArr[i]);
+		if(bcCount >= bestBranchCount)
+		{
+			bestBranchCount = bcCount;
+			best_chain_branch_count[branchCountBestChainSize] = maxChainArr[i];
+			branchRank[branchCountBestChainSize] = bcCount;
+			branchCountBestChainSize++;
+		}
+	}
+	//Filter the Chain That Is Have The Best Branch Count
+	MasterChainNode* real_best_chain_branch_count[1001];
+	int realBranchCountBestChainSize = 0;
+	for(int i=0;i<branchCountBestChainSize;i++)
+	{
+		if(branchRank[i] == bestBranchCount)
+		{
+			real_best_chain_branch_count[realBranchCountBestChainSize] = best_chain_branch_count[i]; 
+			realBranchCountBestChainSize++;
+		}
+	}
+	gotoxy(0,42);
+	printf("max branch: %d %d", bestBranchCount, realBranchCountBestChainSize);
+	if(branchCountBestChainSize == 1)
+	{
+		return real_best_chain_branch_count[0];
+	}
+	//Choose Chain Based On Smallest Branch Number
+	SmallestNodePack* chainNumberTable[1001];
+	int chainNumberTableSize = 0;
+	for(int i=0;i<branchCountBestChainSize;i++)
+	{
+		int chainNumbers[1001];		
+		giveBestNumberToChain(best_chain_branch_count[i], chainNumbers);
+		SmallestNodePack* newNodePack = createNewSmallestNodePack(real_best_chain_branch_count[i], chainNumbers);
+		chainNumberTable[chainNumberTableSize] = newNodePack;
+		chainNumberTableSize++;
+	}
+	mergeSort2D(chainNumberTable,0,chainNumberTableSize-1, bestBranchCount);
+	return chainNumberTable[0]->masterChainNode;
+}
 void getLongestChainAll() {
     resetBacktrack(root, NONE);
+    resetHashTable();
     maxChainLength = 0;
     bestChainLen   = 0;
 
     edgeNodeIndex = 0;
     get_all_edge_carbon(root, NONE);
 
-    for (int i = 0; i < edgeNodeIndex; i++) {
+    for (int i = 0; i < edgeNodeIndex; i++) 
+	{
         Node *path[MAX_CARBONS];
         dfs_chain(edgeNode[i], NULL, path, 0);
     }
-
-    for (int i = 0; i < bestChainLen; i++) {
-        Node *n = bestChain[i];
-        n->isPrime = true;
-    }
+	MasterChainNode* bestChain = chainTiebreaker();
+	ChainNode* tempNode = bestChain->chainHead;
+	while(tempNode!=NULL)
+	{
+		tempNode->savedNode->isPrime = true;
+		tempNode = tempNode->next;	
+	}
 
     maxChainLength = bestChainLen;
 }
-
-
-

@@ -108,6 +108,7 @@ static Node* createNewNode(int h)
     n->backtrack = n->backtrack2 = NULL;
     n->coordinateX = n->coordinateY = 0;
     n->isPrime = false;
+    n->tempPrime = false;
     return n;
 }
 

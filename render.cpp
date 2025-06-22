@@ -80,15 +80,7 @@ void drawCell(Node *n, int x, int y, int g, Camera *cam)
     
     int backtrackY = midY+1;
     gotoxy(midX + g -1, backtrackY+g); 
-    if(n->backtrack2)
-    {
-    	printf("%d %d", n->backtrack2->coordinateX, n->coordinateX);
-	}
-    gotoxy(midX + g -1, backtrackY+g+1); 
-    if(n->backtrack2)
-    {
-    	printf("%d %d", n->backtrack2->coordinateY, n->coordinateY);
-	}
+    printf("%d %d", n->coordinateX, n->coordinateY);
 	
     //Draw The Cell Connection To Other Cell
     if (n->right && n->right != n->backtrack) 

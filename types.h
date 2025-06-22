@@ -9,6 +9,7 @@ typedef struct node {
     int coordinateX, coordinateY;
     int hydrogenCount;
     bool isPrime;
+    bool tempPrime;
     struct node *up, *down, *left, *right;
     struct node *backtrack, *backtrack2;
 } Node;
@@ -37,6 +38,12 @@ typedef struct camera {
     int cameraX, cameraY;
     int cameraWidth, cameraHeight;
 } Camera;
+
+//SmallestNodePack Struct
+typedef struct SmallestNodePack {
+	MasterChainNode *masterChainNode;
+	int* arr;
+};
 
 
 //Multiple Linked List Root
