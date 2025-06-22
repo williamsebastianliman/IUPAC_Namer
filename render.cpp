@@ -28,9 +28,17 @@ void drawCell(Node *n, int x, int y, int g, Camera *cam)
 	{
 		col = RED;
 	}
-	else if(n->isPrime)
+	else if(n->isPrime && n->deegre == 1)
 	{
 		col = YELLOW;
+	}
+	else if(n->isPrime && n->deegre == 2)
+	{
+		col = BLUE;
+	}
+	else if(n->isPrime && n->deegre == 3)
+	{
+		col = GREEN;
 	}
 	else
 	{
@@ -49,7 +57,7 @@ void drawCell(Node *n, int x, int y, int g, Camera *cam)
             //Detect Corner
             if ((i == 0 || i == CELL_HEIGHT-1) && (j == 0 || j == CELL_WIDTH-1))
             {
-            	printf("+");
+            	printf("%d", n->deegre);
 			}
             
 			//Detect Horizontal Non-Edge    
