@@ -1,5 +1,8 @@
 #include "util.h"
 #include "map.h"
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
 
 int normalizeX(int x) {
     return x - mapMinX;
@@ -87,5 +90,36 @@ void mergeSort2D(SmallestNodePack *arr[], int left, int right, int column)
 		mergeSort2D(arr,mid+1,right, column);
 		merge2D(arr,left,mid,right, column);
 	}
+}
+
+static char *readName(const char *filename, int carbonCount) 
+{
+    if (carbonCount < 1) return NULL;
+    FILE *f = fopen(filename, "r");
+    if (!f) return NULL;
+
+    char buf[64];
+    int i;
+    for (i = 1; i <= carbonCount; i++) {
+        if (fscanf(f, "%63s", buf) != 1) {
+            fclose(f);
+            return NULL;
+        }
+    }
+    fclose(f);
+
+    char *out = (char *)malloc(strlen(buf) + 1);
+    if (out) strcpy(out, buf);
+    return out;
+}
+
+char* getAlkaneName(int carbonCount) 
+{
+    return readName("alkane.txt", carbonCount);
+}
+
+char* getAlkylName(int carbonCount) 
+{
+    return readName("alkil.txt", carbonCount);
 }
 

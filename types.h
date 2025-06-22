@@ -45,6 +45,13 @@ typedef struct SmallestNodePack {
 	int* arr;
 };
 
+typedef struct ChainSummary{
+	int carbonCount;
+	int branchIdx[1001];
+	bool isEnd;
+	ChainSummary* chainSummaries[1001];
+	char name[1001];
+};
 
 //Multiple Linked List Root
 extern Node *root;
