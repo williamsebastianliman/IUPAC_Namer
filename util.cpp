@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
-
+#define MAX_CARBONS 10001
 int normalizeX(int x) {
     return x - mapMinX;
 }
@@ -111,6 +111,73 @@ static char *readName(const char *filename, int carbonCount)
     char *out = (char *)malloc(strlen(buf) + 1);
     if (out) strcpy(out, buf);
     return out;
+}
+
+void saveModel(Node *root) {
+    int maxModel = 0, m;
+    FILE *in = fopen("model.txt", "r");
+    if (in) {
+        while (fscanf(in, "#Model%d", &m) == 1) {
+            if (m > maxModel) maxModel = m;
+            int c;
+            while ((c = fgetc(in)) != '\n' && c != EOF) { }
+        }
+        fclose(in);
+    }
+
+    int thisModel = maxModel + 1;
+    FILE *out = fopen("model.txt", "a");
+    if (!out) {
+        perror("model.txt");
+        return;
+    }
+
+    fprintf(out, "\n#Model%d\n", thisModel);
+
+    Node *queue[MAX_CARBONS];
+    int head = 0, tail = 0;
+    if (root) queue[tail++] = root;
+    while (head < tail) {
+        Node *cur = queue[head++];
+        Node *nbrs[4] = { cur->up, cur->down, cur->left, cur->right };
+        for (int k = 0; k < 4; k++) {
+            Node *nb = nbrs[k];
+            if (!nb) continue;
+            int seen = 0;
+            for (int i = 0; i < tail; i++) {
+                if (queue[i] == nb) { seen = 1; break; }
+            }
+            if (!seen && tail < MAX_CARBONS) {
+                queue[tail++] = nb;
+            }
+        }
+    }
+
+    // carbon count
+    fprintf(out, "%d\n", tail);
+
+    // each node spec: H#up#down#left#right
+    for (int i = 0; i < tail; i++) {
+        Node *n = queue[i];
+        fprintf(out, "%d#", n->hydrogenCount);
+        Node *dirs[4] = { n->up, n->down, n->left, n->right };
+        for (int d = 0; d < 4; d++) {
+            if (!dirs[d]) {
+                fprintf(out, "N");
+            } else {
+                int idx = -1;
+                for (int j = 0; j < tail; j++) {
+                    if (queue[j] == dirs[d]) { idx = j + 1; break; }
+                }
+                if (idx > 0) fprintf(out, "%d", idx);
+                else         fprintf(out, "N");
+            }
+            if (d < 3) fputc('#', out);
+        }
+        fputc('\n', out);
+    }
+
+    fclose(out);
 }
 
 char* getAlkaneName(int carbonCount) 

@@ -394,35 +394,51 @@ bool giveBestNumberToChain(MasterChainNode* masterChainNode, int *idxNum)
 	{
 		printf("%d ", leftArrNum[i]);
 	}
-//	Sleep(2000);
 	gotoxy(0,44);
 	printf("right: ");
 	for(int i=0;i<10;i++)
 	{
 		printf("%d ", rightArrNum[i]);
 	}
+	bool isFound = false;
 //	Sleep(2000);
 	for(int i=0;i<leftSize;i++)
 	{
-		if(leftArrNum[i]<=rightArrNum[i])
+		if(leftArrNum[i]<rightArrNum[i])
 		{
 			isLeft = true;
 			for(int j=0;j<leftSize;j++)
 			{
 				idxNum[j] = leftArrNum[j];
 			}
+			isFound = true;
 			break;
 		}
-		else if(rightArrNum[i]>leftArrNum[i])
+		else if(rightArrNum[i]<leftArrNum[i])
 		{
 			isLeft = false;
 			for(int j=0;j<rightSize;j++)
 			{
 				idxNum[j] = rightArrNum[j];
 			}
+			isFound = true;
 			break;
 		}
 	}
+	if(!isFound)
+	{
+		for(int j=0;j<leftSize;j++)
+		{
+			idxNum[j] = leftArrNum[j];
+		}
+	}
+	printf("\nidxNum: ");
+	gotoxy(0,45);
+	for(int i=0;i<10;i++)
+	{
+		printf("%d ", idxNum[i]);
+	}
+//	Sleep(2000);
 	resetTempPrime(masterChainNode);
 	return isLeft;
 }
@@ -697,6 +713,7 @@ char* resolveNameRec(ChainSummary* chainSummary)
 		return name;
 	}
 	char totalName[10001];
+	strcat(totalName,"(");
 	int totalIdx = 0;
 	for(int i=0;i<chainSummary->branchCount;i++)
 	{
@@ -727,6 +744,7 @@ char* resolveNameRec(ChainSummary* chainSummary)
 	char* mainName = getAlkaneName(chainSummary->carbonCount);
 	strcat(totalName, mainName);
 	strcat(totalName, " ");
+	strcat(totalName,")");
 	return totalName;
 }
 void resolveName(ChainSummary* chainSummary)
