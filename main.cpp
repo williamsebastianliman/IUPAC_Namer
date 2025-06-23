@@ -65,6 +65,13 @@ void existing_layout(int id)
 void choose_save_file_menu()
 {
 	int modelCount = countModelsInFile();
+	if(modelCount == 0)
+	{
+		system("cls");
+		printf("No Save File Detected...\n");
+		getchar();
+		return;
+	}
 	int userChoice = 0;
 	while(true)
 	{
@@ -78,12 +85,12 @@ void choose_save_file_menu()
 			existing_layout(userChoice);
 			break;
 		}
-		printf("Index Need to Be Between 1-%d", modelCount);
+		printf("Index Need to Be Between 1-%d\n", modelCount);
 	}
 }
 
 int main() {
-	cam = initCamera(0,0,7,5);
+	cam = initCamera(0,0,5,4);
 	simulate_alt_enter();
     fullscreen_console();
     loadAllModel();

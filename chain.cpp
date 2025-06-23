@@ -759,7 +759,7 @@ void resolveName(ChainSummary* chainSummary)
 	clearLine(50);
 	gotoxy(0,50);
 	printf("IUPAC NAME: %s\n", finalName);
-	printf("Enter to Continue...\n");
+	printf("Press O to Remove Annotation\n");
 }
 void annotateModel(Node* roots)
 {

@@ -98,7 +98,7 @@ void moveCamera(Camera *cam)
         else if(k=='q')
         {
         	saveModelToFile(root);
-        	insertModelToTable(countModelsInFile()+1,root);
+        	insertModelToTable(countModelsInFile(),root);
 		}
 		else if(k=='o')
 		{
