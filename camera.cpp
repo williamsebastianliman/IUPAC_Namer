@@ -75,22 +75,22 @@ void moveCamera(Camera *cam)
 		{
         	cam->cameraX++;	
 		}
-        else if(k=='i')
+        else if(k=='i' && !isWait)
 		{
             if(cursor->up) cursor = cursor->up;
             else if(insertModel(cursor,UP,1)) cursor = cursor->up;
         }
-        else if(k=='k')
+        else if(k=='k'&& !isWait)
 		{
             if(cursor->down) cursor = cursor->down;
             else if(insertModel(cursor,DOWN,1)) cursor = cursor->down;
         }
-        else if(k=='j')
+        else if(k=='j'&& !isWait)
 		{
             if(cursor->left) cursor = cursor->left;
             else if(insertModel(cursor,LEFT,1)) cursor = cursor->left;
         }
-        else if(k=='l')
+        else if(k=='l'&& !isWait)
 		{
             if(cursor->right) cursor = cursor->right;
             else if(insertModel(cursor,RIGHT,1)) cursor = cursor->right;
