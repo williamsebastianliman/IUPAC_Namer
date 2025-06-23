@@ -342,4 +342,29 @@ char* getAlkylName(int carbonCount)
 {
     return readName("alkil.txt", carbonCount);
 }
+char* getPrefix(int count)
+{
+	return readName("prefix.txt", count-1);
+}
+
+int alkylNameToIndex(const char *alkylName) {
+    FILE *f = fopen("alkil.txt", "r");
+    if (!f) {
+        perror("alkil.txt");
+        return -1;
+    }
+
+    char buf[64];
+    int idx = 1;
+    while (fscanf(f, "%63s", buf) == 1) {
+        if (strcmp(buf, alkylName) == 0) {
+            fclose(f);
+            return idx;
+        }
+        idx++;
+    }
+
+    fclose(f);
+    return -1;
+}
 

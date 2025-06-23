@@ -346,9 +346,6 @@ bool giveBestNumberToChain(MasterChainNode* masterChainNode, int *idxNum)
 {
 	makeTempPrime(masterChainNode);
 	bool isLeft = true;
-//	gotoxy(0,45);
-//	printf("master node: ");
-//	debugMasterChainNode(masterChainNode);
 	ChainNode* headNode = masterChainNode->chainHead;
 	
 	//Left Numbering
@@ -388,20 +385,7 @@ bool giveBestNumberToChain(MasterChainNode* masterChainNode, int *idxNum)
 		currentRightIdx++;
 		tailNode = tailNode->prev;
 	}
-	gotoxy(0,43);
-	printf("left: ");
-	for(int i=0;i<10;i++)
-	{
-		printf("%d ", leftArrNum[i]);
-	}
-	gotoxy(0,44);
-	printf("right: ");
-	for(int i=0;i<10;i++)
-	{
-		printf("%d ", rightArrNum[i]);
-	}
 	bool isFound = false;
-//	Sleep(2000);
 	for(int i=0;i<leftSize;i++)
 	{
 		if(leftArrNum[i]<rightArrNum[i])
@@ -432,13 +416,6 @@ bool giveBestNumberToChain(MasterChainNode* masterChainNode, int *idxNum)
 			idxNum[j] = leftArrNum[j];
 		}
 	}
-	printf("\nidxNum: ");
-	gotoxy(0,45);
-	for(int i=0;i<10;i++)
-	{
-		printf("%d ", idxNum[i]);
-	}
-//	Sleep(2000);
 	resetTempPrime(masterChainNode);
 	return isLeft;
 }
@@ -453,8 +430,6 @@ SmallestNodePack* createNewSmallestNodePack(MasterChainNode* masterChainNode, in
 
 MasterChainNode* chainTiebreaker()
 {
-	gotoxy(0,35);
-	debug_hash_table();
 	
 	//Choose Chain Based On Branch Counter
 	int branchCountBestChainSize = 0;
@@ -463,8 +438,6 @@ MasterChainNode* chainTiebreaker()
 	int bestBranchCount = -1;
 	
 	int size = getMaxChainListSize(bestChainLen);
-//	gotoxy(0,37);
-//	printf("size count: %d\n", size);
 	if(size == 1)
 	{
 		return maxChainArr[0];
@@ -491,8 +464,6 @@ MasterChainNode* chainTiebreaker()
 			realBranchCountBestChainSize++;
 		}
 	}
-	gotoxy(0,42);
-	printf("max branch: %d %d", bestBranchCount, realBranchCountBestChainSize);
 	if(realBranchCountBestChainSize == 1)
 	{
 		return real_best_chain_branch_count[0];
@@ -516,6 +487,7 @@ ChainSummary* createNewChainSummary()
 	ChainSummary* newChainSummary = (ChainSummary*)malloc(sizeof(ChainSummary));
 	newChainSummary->branchCount = 0;
 	newChainSummary->isEnd = false;
+	newChainSummary->deg = 0;
 	strcpy(newChainSummary->name,"");
 	for(int i=0;i<1000;i++)
 	{
@@ -575,22 +547,12 @@ bool isEndChain(MasterChainNode* masterNode)
 int call_count = 0;
 void enrichSummary(MasterChainNode* masterNode, ChainSummary* currentSummary, int deg)
 {
-	
+	currentSummary->deg = deg;
 	int numIdx[1001];
 	int min = activeRootsSize;
 	
 	bool isLeft = giveBestNumberToChain(masterNode, numIdx);
 	
-	gotoxy(0,45);
-	printf("branch Index: ");
-	for(int i=0;i<10;i++)
-	{
-		printf("%d ", numIdx[i]);
-	}
-	printf("\n");
-//	Sleep(1000);
-	gotoxy(0,49);
-	printf("isLeft: %d", isLeft);
 	if(isLeft)
 	{
 		ChainNode* temp = masterNode->chainHead;
@@ -612,9 +574,6 @@ void enrichSummary(MasterChainNode* masterNode, ChainSummary* currentSummary, in
 	}
 	int max = activeRootsSize;
 	//Set Chain Summaries
-	gotoxy(0,49);
-	printf("min max: %d %d\n", min, max);
-//	Sleep(2000);
 	for(int i=min;i<max;i++)
 	{
 		currentSummary->chainSummaries[currentSummary->branchCount] = activeSummaries[i];
@@ -622,14 +581,8 @@ void enrichSummary(MasterChainNode* masterNode, ChainSummary* currentSummary, in
 	}
 	
 	//Set Branch Index
-	gotoxy(0,50);
-	printf("bc: %d", currentSummary->branchCount);
-//	Sleep(1000);
 	for(int i=0;i<currentSummary->branchCount;i++)
 	{
-		gotoxy(0,52);
-		printf("num: %d", numIdx[i]);
-//		Sleep(1000);
 		currentSummary->branchIdx[i] = numIdx[i];
 	}
 	//Set Chain Ending Status
@@ -701,58 +654,112 @@ void debugSummary(ChainSummary* chainSummary)
 	{
 		printf("child overview: %d\n", chainSummary->chainSummaries[0]->branchCount);
 	}
-	printf("namesss: %s\n", chainSummary->name);
+	printf("name: %s\n", chainSummary->name);
 	printf("is end: %d\n", chainSummary->isEnd);
 }
-char* resolveNameRec(ChainSummary* chainSummary)
-{
-	if(chainSummary->isEnd)
-	{
-		char *name = getAlkylName(chainSummary->carbonCount);
-		strcpy(chainSummary->name, name);
-		return name;
-	}
-	char totalName[10001];
-	strcat(totalName,"(");
-	int totalIdx = 0;
-	for(int i=0;i<chainSummary->branchCount;i++)
-	{
-		if(chainSummary->chainSummaries[i])
-		{
-			char* nameRec;
-			
-			if(strcmp(chainSummary->chainSummaries[i]->name,"")==0)
-			{
-				nameRec = resolveNameRec(chainSummary->chainSummaries[i]);
-				
-			}
-			else
-			{
-				strcpy(nameRec, chainSummary->chainSummaries[i]->name);
-			}
-			int len = strlen(nameRec);
-			
-			
-			char branchNumber[1001];
-			sprintf(branchNumber, "%d", chainSummary->branchIdx[i]);
-			strcat(totalName, branchNumber);
-			strcat(totalName,"-");
-			strcat(totalName, nameRec);
-			strcat(totalName, " ");
-		}
-	}
-	char* mainName = getAlkaneName(chainSummary->carbonCount);
-	strcat(totalName, mainName);
-	strcat(totalName, " ");
-	strcat(totalName,")");
-	return totalName;
+
+typedef struct {
+    int   loc;
+    char  name[64];
+} Substituent;
+
+static int _cmp_sub(const void *A, const void *B) {
+    const Substituent *a = (const Substituent*)A;
+    const Substituent *b = (const Substituent*)B;
+    int c = strcmp(a->name, b->name);
+    return c ? c : (a->loc - b->loc);
+}
+
+static int _cmp_int(const void *A, const void *B) {
+    return *(int*)A - *(int*)B;
+}
+
+char* resolveNameRec(ChainSummary *cs) {
+    // base case: a terminal fragment
+    if (cs->isEnd) {
+        if (cs->deg == 1) {
+            // main chain ? alkane
+            char *alk = getAlkaneName(cs->carbonCount);
+            strcpy(cs->name, alk);
+            return cs->name;
+        } else {
+            // substituent end ? alkyl
+            char *alkyl = getAlkylName(cs->carbonCount);
+            strcpy(cs->name, alkyl);
+            return cs->name;
+        }
+    }
+
+    // gather all immediate branches
+    Substituent subs[1001];
+    int nsubs = 0;
+    for (int i = 0; i < cs->branchCount; i++) {
+        ChainSummary *ch = cs->chainSummaries[i];
+        if (!ch) continue;
+        // ensure child has been named
+        if (ch->name[0] == '\0') 
+            resolveNameRec(ch);
+
+        subs[nsubs].loc = cs->branchIdx[i];
+        strncpy(subs[nsubs].name, ch->name, sizeof subs[nsubs].name);
+        subs[nsubs].name[sizeof subs[nsubs].name - 1] = 0;
+        nsubs++;
+    }
+
+    // sort by name then loc
+    qsort(subs, nsubs, sizeof *subs, _cmp_sub);
+
+    // build the prefix "(...)"
+    char *out = cs->name;
+    out[0] = 0;
+    strcat(out, "(");
+
+    // now group identical substituents
+    int idx = 0;
+    while (idx < nsubs) {
+        // collect all with same root
+        const char *root = subs[idx].name;
+        int locs[1001], count = 0;
+        do {
+            locs[count++] = subs[idx].loc;
+            idx++;
+        } while (idx < nsubs && strcmp(subs[idx].name, root) == 0);
+
+        // sort locants
+        qsort(locs, count, sizeof *locs, _cmp_int);
+
+        // write "2,4,4-"
+        for (int i = 0; i < count; i++) {
+            if (i) strcat(out, ",");
+            char num[8];
+            sprintf(num, "%d", locs[i]);
+            strcat(out, num);
+        }
+        strcat(out, "-");
+
+        // if more than one, add di/tri/etc
+        if (count > 1) {
+            strcat(out, getPrefix(count));
+        }
+
+        // then the substituent name
+        strcat(out, root);
+        strcat(out, "-");
+    }
+
+    // append the parent alkane name and close
+    strcat(out, getAlkaneName(cs->carbonCount));
+    strcat(out, ")");
+
+    return out;
 }
 void resolveName(ChainSummary* chainSummary)
 {
 	char* finalName = resolveNameRec(chainSummary);
 	clearLine(50);
 	gotoxy(0,50);
-	printf("final name: %s", finalName);
+	printf("IUPAC NAME: %s\n", finalName);
+	printf("Enter to Continue...\n");
 }
 void annotateModel(Node* roots)
 {
@@ -801,9 +808,16 @@ void annotateModel(Node* roots)
 		}
 		currentDeg++;
 	}
-	gotoxy(0,42);
-	debugSummary(rootSummary);
 	resolveName(rootSummary);
-//	Sleep(10000);
+}
+void dfs_reset_degree(Node *n, Node *parent) 
+{
+    if (!n) return;
+    n->deegre = 1;
+    n->isPrime = false;
+    if (n->up    && n->up    != parent) dfs_reset_degree(n->up,    n);
+    if (n->down  && n->down  != parent) dfs_reset_degree(n->down,  n);
+    if (n->left  && n->left  != parent) dfs_reset_degree(n->left,  n);
+    if (n->right && n->right != parent) dfs_reset_degree(n->right, n);
 }
 

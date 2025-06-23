@@ -44,6 +44,8 @@ static void fullscreen_console() {
 
 void main_layout()
 {
+	initMap();
+	initCoordinateTable();
     root = createNewNode(4);
     cursor = root;
     computeBoundaries();
@@ -55,6 +57,7 @@ void main_layout()
 void existing_layout(int id)
 {
 	root = searchModel(id)->rootNode;
+	dfs_reset_degree(root,NULL);
 	cursor = root;
 	prepareLoadedModel(root);
 	moveCamera(cam);
@@ -67,13 +70,15 @@ void choose_save_file_menu()
 	{
 		printf("Choose Model From 1-%d: ", modelCount);
 		char choose[1001];
-		scanf("%s", choose);
+		scanf("%[^\n]", choose);
+		getchar();
 		sscanf(choose, "%d", &userChoice);
 		if(userChoice >= 1 && userChoice<=modelCount)
 		{
 			existing_layout(userChoice);
 			break;
 		}
+		printf("Index Need to Be Between 1-%d", modelCount);
 	}
 }
 
@@ -86,11 +91,12 @@ int main() {
 	while(true)
 	{
 		printf("-- IUPAC WorkSpace --\n");
-		printf("1. New Workspace\n");
-		printf("2. Load Existing Workspace\n");
+		printf("1. New WorkSpace\n");
+		printf("2. Load Existing WorkSpace\n");
 		printf("3. Quit\n");
 		printf(">> ");
-		scanf("%s",  command);
+		scanf("%[^\n]",  command);
+		getchar();
 		if(strcmp(command,"1")==0)
 		{
 			main_layout();
@@ -103,6 +109,7 @@ int main() {
 		{
 			printf("Thanks For Using The Program!...\n");
 			getchar();
+			break;
 		}
 		else
 		{

@@ -14,5 +14,7 @@ Node* loadModelFromFile(int modelToLoad);
 void loadAllModel();
 int countModelsInFile();
 ModelRoot* searchModel(int identifier);
+int alkylNameToIndex(const char *alkylName);
+char* getPrefix(int count);
 
 #endif

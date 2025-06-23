@@ -8,6 +8,8 @@
 #include <stdlib.h>
 #include <conio.h>
 #include <windows.h>
+#include <string.h>
+#include <stdio.h>
 
 extern Node *cursor;
 
@@ -15,7 +17,16 @@ extern Node *cursor;
 //(X, Y): Top Left Position of The Camera
 //Width: Width of The Camera (Horizontal Size)
 //Height: Height  of The Camera (Vertical Size)
+static void clearLine(int y) {
+    HANDLE h = GetStdHandle(STD_OUTPUT_HANDLE);
+    CONSOLE_SCREEN_BUFFER_INFO info;
+    GetConsoleScreenBufferInfo(h, &info);
 
+    COORD start = { 0, (SHORT)y };
+    DWORD written;
+    FillConsoleOutputCharacterA(h, ' ', info.dwSize.X, start, &written);
+    FillConsoleOutputAttribute(h, info.wAttributes, info.dwSize.X, start, &written);
+}
 //Function: To Initialize New Camera
 Camera* initCamera(int x,int y,int w,int h){
     Camera *c = (Camera*)malloc(sizeof *c);
@@ -44,9 +55,11 @@ void focusCamera(Camera *cam){
 //Function: Move Camera Around and Carbon Placing Control
 void moveCamera(Camera *cam)
 {
+	bool isWait = false;
     while(1)
 	{
 //		annotateModel(root);
+		
         renderCamera(cam);
         char k = getch();
         if(k=='w') cam->cameraY--;
@@ -85,14 +98,23 @@ void moveCamera(Camera *cam)
         else if(k=='q')
         {
         	saveModelToFile(root);
+        	insertModelToTable(countModelsInFile()+1,root);
+		}
+		else if(k=='o')
+		{
+			dfs_reset_degree(root, NULL);
+			clearLine(50);
+			clearLine(51);
+			isWait = false;
 		}
         else if(k==' ')
 		{
             focusCamera(cam);
         }
-        else if(k=='e')
+        else if(k=='e'&&isWait == false)
 		{
             annotateModel(root);
+            isWait = true;
         }
         else if(k=='p')
         {

@@ -6,5 +6,7 @@
 
 void getLongestChainAll(Node* roots, int deg,ChainSummary* currentSummary);
 void annotateModel(Node* roots);
+void dfs_reset_degree(Node *n, Node *parent);
+void insertModelToTable(int identifier, Node* root);
 
 #endif

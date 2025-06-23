@@ -47,6 +47,7 @@ typedef struct SmallestNodePack {
 } SmallestNodePack;
 
 typedef struct ChainSummary{
+	int deg;
 	int carbonCount;
 	int branchIdx[1001];
 	bool isEnd;
