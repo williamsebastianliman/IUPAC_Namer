@@ -7,5 +7,9 @@
 void loadModel(void);
 void computeBoundaries(void);
 Node* insertModel(Node *at, int direction, int hydrogenCount);
+Node* linkModel(Node* from, Node* at, int dir);
+Node* createNewNode(int h);
+void setBacktrack(Node *n, Node *parent);
+void prepareLoadedModel(Node *root);
 
 #endif

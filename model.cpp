@@ -101,7 +101,7 @@ void loadModel()
 }
 
 //Function to Create New Node Object
-static Node* createNewNode(int h)
+Node* createNewNode(int h)
 {
     Node* n = (Node*)malloc(sizeof *n);
     n->deegre = 1;
@@ -182,4 +182,50 @@ Node* insertModel(Node *at,int dir,int h)
     }
 //    free(newN);
     return NULL;
+}
+
+static void dfsInsertCoordinates(Node *n, Node *parent) {
+    if (!n) return;
+    insertCoordinate(n->coordinateX, n->coordinateY, n);
+    if (n->up    && n->up    != parent) dfsInsertCoordinates(n->up,    n);
+    if (n->down  && n->down  != parent) dfsInsertCoordinates(n->down,  n);
+    if (n->left  && n->left  != parent) dfsInsertCoordinates(n->left,  n);
+    if (n->right && n->right != parent) dfsInsertCoordinates(n->right, n);
+}
+
+void setBacktrack(Node *n, Node *parent) {
+    if (!n) return;
+    // assign the backtrack pointer
+    n->backtrack = parent;
+    // now recurse into neighbors, but never go back up the backtrack
+    if (n->up    && n->up    != parent) setBacktrack(n->up,    n);
+    if (n->down  && n->down  != parent) setBacktrack(n->down,  n);
+    if (n->left  && n->left  != parent) setBacktrack(n->left,  n);
+    if (n->right && n->right != parent) setBacktrack(n->right, n);
+}
+void prepareLoadedModel(Node *root) {
+    initMap();
+    computeBoundaries();
+    loadDFS(root, NONE);
+    setBacktrack(root, NULL);
+    dfsInsertCoordinates(root, NULL);
+}
+Node* linkModel(Node* from, Node* at, int dir)
+{
+	if(dir == UP)
+	{
+		from->up = at;
+	}
+	else if(dir == DOWN)
+	{
+		from->down = at;
+	}
+	else if(dir == LEFT)
+	{
+		from->left = at;
+	}
+	else if(dir == RIGHT)
+	{
+		from->right = at;
+	}
 }

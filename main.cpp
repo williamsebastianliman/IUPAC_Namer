@@ -6,11 +6,14 @@
 #include "render.h"
 
 #include "chain.h"
+#include "util.h"
 
 #include "camera.h"
 #include <windows.h>
 #include <conio.h>
-
+#include <stdio.h>
+#include <string.h>
+Camera* cam;
 static void simulate_alt_enter() {
     keybd_event(VK_MENU,   0x38, 0, 0);
     keybd_event(VK_RETURN, 0x1C, 0, 0);
@@ -39,16 +42,74 @@ static void fullscreen_console() {
     SetConsoleScreenBufferSize(GetStdHandle(STD_OUTPUT_HANDLE), size);
 }
 
-int main() {
-    simulate_alt_enter();
-    fullscreen_console();
-
-    Camera* cam = initCamera(0, 0, 5, 4);
-    root = insertModel(NULL, NONE, 4);
+void main_layout()
+{
+    root = createNewNode(4);
+    cursor = root;
     computeBoundaries();
     loadModel();
+	prepareLoadedModel(root);
     focusCamera(cam);
     moveCamera(cam);
+}
+void existing_layout(int id)
+{
+	root = searchModel(id)->rootNode;
+	cursor = root;
+	prepareLoadedModel(root);
+	moveCamera(cam);
+}
+void choose_save_file_menu()
+{
+	int modelCount = countModelsInFile();
+	int userChoice = 0;
+	while(true)
+	{
+		printf("Choose Model From 1-%d: ", modelCount);
+		char choose[1001];
+		scanf("%s", choose);
+		sscanf(choose, "%d", &userChoice);
+		if(userChoice >= 1 && userChoice<=modelCount)
+		{
+			existing_layout(userChoice);
+			break;
+		}
+	}
+}
 
+int main() {
+	cam = initCamera(0,0,7,5);
+	simulate_alt_enter();
+    fullscreen_console();
+    loadAllModel();
+    char command[101];
+	while(true)
+	{
+		printf("-- IUPAC WorkSpace --\n");
+		printf("1. New Workspace\n");
+		printf("2. Load Existing Workspace\n");
+		printf("3. Quit\n");
+		printf(">> ");
+		scanf("%s",  command);
+		if(strcmp(command,"1")==0)
+		{
+			main_layout();
+		}
+		else if(strcmp(command, "2")==0)
+		{
+			choose_save_file_menu();
+		}
+		else if(strcmp(command,"3") == 0)
+		{
+			printf("Thanks For Using The Program!...\n");
+			getchar();
+		}
+		else
+		{
+			printf("Unknown Command!...\n");
+			getchar();
+		}
+		system("cls");
+	}
     return 0;
 }

@@ -1,9 +1,23 @@
 #include "util.h"
 #include "map.h"
+#include "config.h"
+#include "model.h"
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
 #define MAX_CARBONS 10001
+#define TABLE_SIZE 100
+
+ModelRoot* model_table_head[TABLE_SIZE];
+ModelRoot* model_table_tail[TABLE_SIZE];
+void setTableUp()
+{
+	for(int i=0;i<TABLE_SIZE;i++)
+	{
+		model_table_head[i] = NULL;
+		model_table_tail[i] = NULL;
+	}
+}
 int normalizeX(int x) {
     return x - mapMinX;
 }
@@ -113,26 +127,24 @@ static char *readName(const char *filename, int carbonCount)
     return out;
 }
 
-void saveModel(Node *root) {
+void saveModelToFile(Node *root) {
     int maxModel = 0, m;
+    char buf[256];
+
     FILE *in = fopen("model.txt", "r");
     if (in) {
-        while (fscanf(in, "#Model%d", &m) == 1) {
-            if (m > maxModel) maxModel = m;
-            int c;
-            while ((c = fgetc(in)) != '\n' && c != EOF) { }
-        }
+        while (fgets(buf, sizeof buf, in))
+            if (sscanf(buf, "#Model%d", &m) == 1 && m > maxModel)
+                maxModel = m;
         fclose(in);
     }
 
     int thisModel = maxModel + 1;
     FILE *out = fopen("model.txt", "a");
-    if (!out) {
-        perror("model.txt");
-        return;
-    }
+    if (!out) { perror("model.txt"); return; }
 
-    fprintf(out, "\n#Model%d\n", thisModel);
+    if (maxModel > 0) fputc('\n', out);
+    fprintf(out, "#Model%d\n", thisModel);
 
     Node *queue[MAX_CARBONS];
     int head = 0, tail = 0;
@@ -144,33 +156,32 @@ void saveModel(Node *root) {
             Node *nb = nbrs[k];
             if (!nb) continue;
             int seen = 0;
-            for (int i = 0; i < tail; i++) {
+            for (int i = 0; i < tail; i++)
                 if (queue[i] == nb) { seen = 1; break; }
-            }
-            if (!seen && tail < MAX_CARBONS) {
+            if (!seen && tail < MAX_CARBONS)
                 queue[tail++] = nb;
-            }
         }
     }
 
-    // carbon count
     fprintf(out, "%d\n", tail);
 
-    // each node spec: H#up#down#left#right
     for (int i = 0; i < tail; i++) {
         Node *n = queue[i];
-        fprintf(out, "%d#", n->hydrogenCount);
+        fprintf(out, "%d#%d#%d#",
+                n->hydrogenCount,
+                n->coordinateX,
+                n->coordinateY);
+
         Node *dirs[4] = { n->up, n->down, n->left, n->right };
         for (int d = 0; d < 4; d++) {
             if (!dirs[d]) {
-                fprintf(out, "N");
+                fputc('N', out);
             } else {
                 int idx = -1;
-                for (int j = 0; j < tail; j++) {
-                    if (queue[j] == dirs[d]) { idx = j + 1; break; }
-                }
+                for (int j = 0; j < tail; j++)
+                    if (queue[j] == dirs[d]) { idx = j+1; break; }
                 if (idx > 0) fprintf(out, "%d", idx);
-                else         fprintf(out, "N");
+                else         fputc('N', out);
             }
             if (d < 3) fputc('#', out);
         }
@@ -178,6 +189,148 @@ void saveModel(Node *root) {
     }
 
     fclose(out);
+}
+ModelRoot* createNewModelRoot(int identifier, Node* root)
+{
+	ModelRoot* newModelRoot = (ModelRoot*)malloc(sizeof(ModelRoot));
+	newModelRoot->identifier = identifier;
+	newModelRoot->next = NULL;
+	newModelRoot->prev = NULL;
+	newModelRoot->rootNode = root;
+}
+int hash_index(int id)
+{
+	return id%TABLE_SIZE;
+}
+void insertModelToTable(int identifier, Node* root)
+{
+	int idx = hash_index(identifier);
+	ModelRoot* modelRoot =  createNewModelRoot(identifier, root);
+	if(model_table_head[idx] == NULL)
+	{
+		model_table_head[idx] = model_table_tail[idx] = modelRoot;
+	}
+	else
+	{
+		model_table_tail[idx]->next = modelRoot;
+		modelRoot->prev = model_table_tail[idx];
+		model_table_tail[idx] = modelRoot;
+	}
+}
+ModelRoot* searchModel(int identifier)
+{
+	int idx = hash_index(identifier);
+	ModelRoot* temp = model_table_head[idx];
+	while(temp!=NULL)
+	{
+		if(temp->identifier == identifier)
+		{
+			return temp;
+		}
+		temp = temp->next;
+	}
+	return NULL;
+}
+Node* loadModelFromFile(int modelToLoad) {
+    FILE *f = fopen("model.txt", "r");
+    if (!f) { perror("model.txt"); return NULL; }
+
+    char buf[256];
+    int modelNum, lastModel = 0;
+    while (fgets(buf, sizeof buf, f))
+        if (sscanf(buf, "#Model%d", &modelNum) == 1 && modelNum > lastModel)
+            lastModel = modelNum;
+    if (modelToLoad == 0) modelToLoad = lastModel;
+
+    rewind(f);
+    int found = 0;
+    while (fgets(buf, sizeof buf, f))
+        if (sscanf(buf, "#Model%d", &modelNum) == 1
+         && modelNum == modelToLoad) {
+            found = 1;
+            break;
+        }
+    if (!found) { fclose(f); return NULL; }
+
+    int N;
+    if (!fgets(buf, sizeof buf, f)
+     || sscanf(buf, "%d", &N) != 1
+     || N < 1 || N > MAX_CARBONS) {
+        fclose(f);
+        return NULL;
+    }
+
+    Node *nodes[MAX_CARBONS];
+    int upIdx[MAX_CARBONS],
+        dnIdx[MAX_CARBONS],
+        lfIdx[MAX_CARBONS],
+        rtIdx[MAX_CARBONS];
+
+    for (int i = 0; i < N; i++) {
+        if (!fgets(buf, sizeof buf, f)) { N = i; break; }
+
+        int H, x, y;
+        char upb[16], dnb[16], lfb[16], rtb[16];
+        if (sscanf(buf,
+                   "%d#%d#%d#%15[^#]#%15[^#]#%15[^#]#%15s",
+                   &H, &x, &y,
+                   upb, dnb, lfb, rtb) != 7) {
+            H = 0; x = y = 0;
+            strcpy(upb,"N");
+            strcpy(dnb,"N");
+            strcpy(lfb,"N");
+            strcpy(rtb,"N");
+        }
+
+        upIdx[i] = (upb[0]=='N' ? 0 : atoi(upb));
+        dnIdx[i] = (dnb[0]=='N' ? 0 : atoi(dnb));
+        lfIdx[i] = (lfb[0]=='N' ? 0 : atoi(lfb));
+        rtIdx[i] = (rtb[0]=='N' ? 0 : atoi(rtb));
+
+        nodes[i] = createNewNode(H);
+        nodes[i]->coordinateX = x;
+        nodes[i]->coordinateY = y;
+    }
+    fclose(f);
+
+    for (int i = 0; i < N; i++) {
+        if (upIdx[i] > 0 && upIdx[i] <= N)
+            linkModel(nodes[i], nodes[upIdx[i]-1], UP);
+        if (dnIdx[i] > 0 && dnIdx[i] <= N)
+            linkModel(nodes[i], nodes[dnIdx[i]-1], DOWN);
+        if (lfIdx[i] > 0 && lfIdx[i] <= N)
+            linkModel(nodes[i], nodes[lfIdx[i]-1], LEFT);
+        if (rtIdx[i] > 0 && rtIdx[i] <= N)
+            linkModel(nodes[i], nodes[rtIdx[i]-1], RIGHT);
+    }
+
+    return (N>0 ? nodes[0] : NULL);
+}
+
+int countModelsInFile() {
+    FILE *f = fopen("model.txt", "r");
+    if (!f) {
+        return 0;
+    }
+    int count = 0;
+    char line[256];
+    int modelNum;
+    while (fgets(line, sizeof line, f)) {
+        if (sscanf(line, "#Model%d", &modelNum) == 1) {
+            count++;
+        }
+    }
+    fclose(f);
+    return count;
+}
+
+void loadAllModel()
+{
+	int modelCount = countModelsInFile();
+	for(int i=1;i<=modelCount;i++)
+	{
+		insertModelToTable(i,loadModelFromFile(i));
+	}
 }
 
 char* getAlkaneName(int carbonCount) 

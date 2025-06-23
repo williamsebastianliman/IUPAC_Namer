@@ -55,6 +55,13 @@ typedef struct ChainSummary{
 	char name[1001];
 } ChainSummary;
 
+typedef struct ModelRoot{
+	int identifier;
+	Node* rootNode;
+	struct ModelRoot* next;
+	struct ModelRoot* prev;
+} ModelRoot;
+
 //Multiple Linked List Root
 extern Node *root;
 

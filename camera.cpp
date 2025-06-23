@@ -82,6 +82,10 @@ void moveCamera(Camera *cam)
             if(cursor->right) cursor = cursor->right;
             else if(insertModel(cursor,RIGHT,1)) cursor = cursor->right;
         }
+        else if(k=='q')
+        {
+        	saveModelToFile(root);
+		}
         else if(k==' ')
 		{
             focusCamera(cam);
@@ -90,6 +94,10 @@ void moveCamera(Camera *cam)
 		{
             annotateModel(root);
         }
+        else if(k=='p')
+        {
+        	break;
+		}
         if(strchr("ijkl",k)){
             initMap();
             computeBoundaries();
