@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <windows.h>
+#include <string.h>
 #define MAX_CARBONS 10001
 
 static Node*  bestChain[MAX_CARBONS];
@@ -687,6 +688,54 @@ void debugSummary(ChainSummary* chainSummary)
 	printf("namesss: %s\n", chainSummary->name);
 	printf("is end: %d\n", chainSummary->isEnd);
 }
+char* resolveNameRec(ChainSummary* chainSummary)
+{
+	if(chainSummary->isEnd)
+	{
+		char *name = getAlkylName(chainSummary->carbonCount);
+		strcpy(chainSummary->name, name);
+		return name;
+	}
+	char totalName[10001];
+	int totalIdx = 0;
+	for(int i=0;i<chainSummary->branchCount;i++)
+	{
+		if(chainSummary->chainSummaries[i])
+		{
+			char* nameRec;
+			
+			if(strcmp(chainSummary->chainSummaries[i]->name,"")==0)
+			{
+				nameRec = resolveNameRec(chainSummary->chainSummaries[i]);
+				
+			}
+			else
+			{
+				strcpy(nameRec, chainSummary->chainSummaries[i]->name);
+			}
+			int len = strlen(nameRec);
+			
+			
+			char branchNumber[1001];
+			sprintf(branchNumber, "%d", chainSummary->branchIdx[i]);
+			strcat(totalName, branchNumber);
+			strcat(totalName,"-");
+			strcat(totalName, nameRec);
+			strcat(totalName, " ");
+		}
+	}
+	char* mainName = getAlkaneName(chainSummary->carbonCount);
+	strcat(totalName, mainName);
+	strcat(totalName, " ");
+	return totalName;
+}
+void resolveName(ChainSummary* chainSummary)
+{
+	char* finalName = resolveNameRec(chainSummary);
+	clearLine(50);
+	gotoxy(0,50);
+	printf("final name: %s", finalName);
+}
 void annotateModel(Node* roots)
 {
 	//Reset Chain Summary and Active Root
@@ -736,5 +785,7 @@ void annotateModel(Node* roots)
 	}
 	gotoxy(0,42);
 	debugSummary(rootSummary);
+	resolveName(rootSummary);
 //	Sleep(10000);
 }
+
