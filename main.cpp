@@ -60,6 +60,7 @@ void existing_layout(int id)
 	dfs_reset_degree(root,NULL);
 	cursor = root;
 	prepareLoadedModel(root);
+	focusCamera(cam);
 	moveCamera(cam);
 }
 void choose_save_file_menu()

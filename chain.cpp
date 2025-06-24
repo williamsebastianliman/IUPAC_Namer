@@ -628,6 +628,25 @@ void getLongestChainAll(Node* roots, int deg, ChainSummary* currentSummary, bool
 	enrichSummary(bestChain,currentSummary, deg);
     maxChainLength = bestChainLen;
 }
+Node* initialChainArr[1001];
+int currentInitialIdx = 0;
+Node* initialLongestChain(Node* roots)
+{
+	resetBacktrack(roots, NONE);
+    resetHashTable();
+    maxChainLength = 0;
+    bestChainLen   = 0;
+    edgeNodeIndex = 0;
+    get_all_edge_carbon(roots, NONE);
+    for(int i = 0; i < edgeNodeIndex; i++) 
+	{
+        Node *path[MAX_CARBONS];
+        dfs_chain(edgeNode[i], NULL, path, 0);
+    }
+    MasterChainNode* bestChain = chainTiebreaker();
+	ChainNode* tempNode = bestChain->chainHead;
+	return tempNode->savedNode;
+}
 void resetAnnotation()
 {
 	activeRootsSize = 0;
@@ -674,29 +693,29 @@ static int _cmp_int(const void *A, const void *B) {
     return *(int*)A - *(int*)B;
 }
 
+Node* findRootInDeegreOne(Node* root)
+{
+	
+}
+
 char* resolveNameRec(ChainSummary *cs) {
-    // base case: a terminal fragment
     if (cs->isEnd) {
         if (cs->deg == 1) {
-            // main chain ? alkane
             char *alk = getAlkaneName(cs->carbonCount);
             strcpy(cs->name, alk);
             return cs->name;
         } else {
-            // substituent end ? alkyl
             char *alkyl = getAlkylName(cs->carbonCount);
             strcpy(cs->name, alkyl);
             return cs->name;
         }
     }
 
-    // gather all immediate branches
     Substituent subs[1001];
     int nsubs = 0;
     for (int i = 0; i < cs->branchCount; i++) {
         ChainSummary *ch = cs->chainSummaries[i];
         if (!ch) continue;
-        // ensure child has been named
         if (ch->name[0] == '\0') 
             resolveNameRec(ch);
 
@@ -706,18 +725,14 @@ char* resolveNameRec(ChainSummary *cs) {
         nsubs++;
     }
 
-    // sort by name then loc
     qsort(subs, nsubs, sizeof *subs, _cmp_sub);
 
-    // build the prefix "(...)"
     char *out = cs->name;
     out[0] = 0;
     strcat(out, "(");
 
-    // now group identical substituents
     int idx = 0;
     while (idx < nsubs) {
-        // collect all with same root
         const char *root = subs[idx].name;
         int locs[1001], count = 0;
         do {
@@ -725,10 +740,8 @@ char* resolveNameRec(ChainSummary *cs) {
             idx++;
         } while (idx < nsubs && strcmp(subs[idx].name, root) == 0);
 
-        // sort locants
         qsort(locs, count, sizeof *locs, _cmp_int);
 
-        // write "2,4,4-"
         for (int i = 0; i < count; i++) {
             if (i) strcat(out, ",");
             char num[8];
@@ -737,17 +750,14 @@ char* resolveNameRec(ChainSummary *cs) {
         }
         strcat(out, "-");
 
-        // if more than one, add di/tri/etc
         if (count > 1) {
             strcat(out, getPrefix(count));
         }
 
-        // then the substituent name
         strcat(out, root);
         strcat(out, "-");
     }
 
-    // append the parent alkane name and close
     strcat(out, getAlkaneName(cs->carbonCount));
     strcat(out, ")");
 
@@ -766,11 +776,14 @@ void annotateModel(Node* roots)
 	//Reset Chain Summary and Active Root
 	resetAnnotation();
 	
+	//Change Root to Be Always At Deegre One Chain
+	roots = initialLongestChain(roots);
 	//Initialize First Root
 	activeRoots[0] = roots;
 	activeSummaries[0] = createNewChainSummary();
 	activeRootsSize++;
 	bool firstTime = true;
+	
 	while(activeRootsSize)
 	{
 		bool isFound = false;
