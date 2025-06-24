@@ -130,7 +130,6 @@ static void debug_multiple_list_state(Node *n, int dir)
 	{
 		printf(" %d %d\n", n->backtrack2->coordinateX, n->backtrack2->coordinateY);
 	}
-	
 	if(dir != RIGHT)
 	{
 		debug_multiple_list_state(n->left, LEFT);

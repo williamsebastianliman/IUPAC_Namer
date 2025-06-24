@@ -11,5 +11,6 @@ Node* linkModel(Node* from, Node* at, int dir);
 Node* createNewNode(int h);
 void setBacktrack(Node *n, Node *parent);
 void prepareLoadedModel(Node *root);
+void deleteModel();
 
 #endif

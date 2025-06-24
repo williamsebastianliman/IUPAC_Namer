@@ -45,6 +45,30 @@ void insertCoordinate(int x,int y, Node *n){
     coordinate_table_tail[idx] = t;
 }
 
+void deleteCoordinate(int x, int y)
+{
+    int idx = getCoordinateHash(x, y);
+    TableNode *t = coordinate_table_head[idx];
+
+    while (t) {
+        if (t->node->coordinateX == x && t->node->coordinateY == y) {
+            if (t->prev) {
+                t->prev->next = t->next;
+            } else {
+                coordinate_table_head[idx] = t->next;
+            }
+            if (t->next) {
+                t->next->prev = t->prev;
+            } else {
+                coordinate_table_tail[idx] = t->prev;
+            }
+            free(t);
+            return;
+        }
+        t = t->next;
+    }
+}
+
 TableNode* searchCoordinate(int x,int y){
     int idx = getCoordinateHash(x,y);
     for(TableNode *t = coordinate_table_head[idx]; t; t = t->next)

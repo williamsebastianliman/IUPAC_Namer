@@ -11,5 +11,6 @@ void initMap(void);
 void initCoordinateTable(void);
 void insertCoordinate(int x, int y, Node *n);
 TableNode* searchCoordinate(int x, int y);
+void deleteCoordinate(int x, int y);
 
 #endif

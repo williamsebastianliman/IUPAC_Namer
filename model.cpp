@@ -4,12 +4,17 @@
 #include "util.h"
 #include "types.h"
 #include <stdlib.h>
-
+#include <stdio.h>
+#include <windows.h>
 //Root and Cursor
 Node *root = NULL;
 Node *cursor = NULL;
 
-
+static void gotoxy(int x, int y) 
+{
+    COORD c = { (SHORT)x, (SHORT)y };
+    SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), c);
+}
 //Get Map Boundaries In The Multiple Linked List
 static void boundaryDFS(Node *n, int dir)
 {
@@ -136,7 +141,7 @@ Node* insertModel(Node *at,int dir,int h)
     switch(dir)
 	{
         case UP:
-            if(!searchCoordinate(x,y+1)){
+            if(!logicMap[normalizeY(y+1)][normalizeX(x)] && normalizedBoundariesY+1<MAP_ROW){
                 newN->coordinateX = x;
                 newN->coordinateY = y+1;
                 at->up = newN;
@@ -145,7 +150,7 @@ Node* insertModel(Node *at,int dir,int h)
             }
             break;
         case DOWN:
-            if(!searchCoordinate(x,y-1)){
+            if(!logicMap[normalizeY(y-1)][normalizeX(x)]  && normalizedBoundariesY+1<MAP_ROW){
                 newN->coordinateX = x;
                 newN->coordinateY = y-1;
                 at->down = newN;
@@ -154,7 +159,7 @@ Node* insertModel(Node *at,int dir,int h)
             }
             break;
         case LEFT:
-            if(!searchCoordinate(x-1,y)){
+            if(!logicMap[normalizeY(y)][normalizeX(x-1)] && normalizedBoundariesX+1<MAP_COL){
                 newN->coordinateX = x-1;
                 newN->coordinateY = y;
                 at->left = newN;
@@ -163,7 +168,7 @@ Node* insertModel(Node *at,int dir,int h)
             }
             break;
         case RIGHT:
-            if(!searchCoordinate(x+1,y)){
+            if(!logicMap[normalizeY(y)][normalizeX(x+1)] && normalizedBoundariesX+1<MAP_COL){
                 newN->coordinateX = x+1;
                 newN->coordinateY = y;
                 at->right = newN;
@@ -182,6 +187,82 @@ Node* insertModel(Node *at,int dir,int h)
     }
 //    free(newN);
     return NULL;
+}
+
+static void _dfs_temp(Node *n, Node *parent, bool val) {
+    if (!n) return;
+    n->tempPrime = val;
+    if (n->up    && n->up    != parent) _dfs_temp(n->up,    n, val);
+    if (n->down  && n->down  != parent) _dfs_temp(n->down,  n, val);
+    if (n->left  && n->left  != parent) _dfs_temp(n->left,  n, val);
+    if (n->right && n->right != parent) _dfs_temp(n->right, n, val);
+}
+
+void resetTempPrime() {
+    _dfs_temp(root, NULL, false);
+}
+
+void addTempPrime() {
+    _dfs_temp(root, NULL, true);
+}
+void deleteModel()
+{
+	if(cursor == root)
+	{
+		return;
+	}
+	//Save The Node
+	Node* upNode = cursor->up;
+	Node* downNode = cursor->down;
+	Node* leftNode = cursor->left;
+	Node* rightNode = cursor->right;
+	
+	//Delete The Link
+	if(upNode)
+	{
+		upNode->hydrogenCount++;
+		upNode->down = NULL;
+	}
+	if(downNode)
+	{
+		downNode->hydrogenCount++;
+		downNode->up = NULL;
+	}
+	if(leftNode)
+	{
+		leftNode->hydrogenCount++;
+		leftNode->right = NULL;
+	}
+	if(rightNode)
+	{
+		rightNode->hydrogenCount++;
+		rightNode->left = NULL;
+	}
+	
+	addTempPrime();
+	
+	if(upNode && upNode->tempPrime)
+	{
+		cursor = upNode;
+	}
+	else if(downNode && downNode->tempPrime)
+	{
+		cursor = downNode;
+	}
+	else if(leftNode && leftNode->tempPrime)
+	{
+		cursor = leftNode;
+	}
+	else if(rightNode && rightNode->tempPrime)
+	{
+		cursor = rightNode;
+	}
+	else
+	{
+		cursor = root;
+	}
+	resetTempPrime();
+	loadModel();
 }
 
 static void dfsInsertCoordinates(Node *n, Node *parent) {

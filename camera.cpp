@@ -116,6 +116,10 @@ void moveCamera(Camera *cam)
             annotateModel(root);
             isWait = true;
         }
+        else if(k=='r' && isWait == false)
+        {
+        	deleteModel();
+		}
         else if(k=='p')
         {
         	break;
