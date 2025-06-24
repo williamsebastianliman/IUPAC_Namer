@@ -24,5 +24,8 @@
 #define YELLOW "\033[33m"
 #define BLUE  "\033[34m"
 #define RESET "\033[0m"
+#define PURPLE  "\033[35m"
+#define ORANGE  "\033[38;5;208m"
+#define BROWN "\033[38;5;94m"
 
 #endif

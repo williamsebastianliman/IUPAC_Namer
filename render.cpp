@@ -24,21 +24,36 @@ void drawCell(Node *n, int x, int y, int g, Camera *cam)
 
 	const char * col;
 	
-	if(n==cursor)
-	{
-		col = RED;
-	}
-	else if(n->isPrime && n->deegre == 1)
+	int degs = (n->deegre%5)+1;
+	
+	
+	if(n->isPrime && degs == 2)
 	{
 		col = YELLOW;
 	}
-	else if(n->isPrime && n->deegre == 2)
+	else if(n->isPrime && degs == 3)
 	{
 		col = BLUE;
 	}
-	else if(n->isPrime && n->deegre == 3)
+	else if(n->isPrime && degs == 4)
 	{
 		col = GREEN;
+	}
+	else if(n->isPrime && degs == 5)
+	{
+		col = PURPLE;
+	}
+	else if(n->isPrime && degs == 1)
+	{
+		col = ORANGE;
+	}
+	else if(n==root)
+	{
+		col = BROWN;
+	}
+	else if(n==cursor)
+	{
+		col = RED;
 	}
 	else
 	{
@@ -87,8 +102,8 @@ void drawCell(Node *n, int x, int y, int g, Camera *cam)
     printf("%s" RESET, countToCarbon(n->hydrogenCount));
     
     int backtrackY = midY+1;
-    gotoxy(midX + g -1, backtrackY+g); 
-    printf("%d %d", n->coordinateX, n->coordinateY);
+//    gotoxy(midX + g -1, backtrackY+g); 
+//    printf("%d %d", n->coordinateX, n->coordinateY);
 	
     //Draw The Cell Connection To Other Cell
     if (n->right) 

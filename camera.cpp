@@ -27,6 +27,12 @@ static void clearLine(int y) {
     FillConsoleOutputCharacterA(h, ' ', info.dwSize.X, start, &written);
     FillConsoleOutputAttribute(h, info.wAttributes, info.dwSize.X, start, &written);
 }
+static void gotoxy(int x, int y) 
+{
+    COORD c = { (SHORT)x, (SHORT)y };
+    SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), c);
+}
+
 //Function: To Initialize New Camera
 Camera* initCamera(int x,int y,int w,int h){
     Camera *c = (Camera*)malloc(sizeof *c);
@@ -99,6 +105,10 @@ void moveCamera(Camera *cam)
         {
         	saveModelToFile(root);
         	insertModelToTable(countModelsInFile(),root);
+        	gotoxy(0,48);
+        	printf("File Succesfully Saved! Enter to Continue...");
+        	getchar();
+        	clearLine(48);
 		}
 		else if(k=='o')
 		{
