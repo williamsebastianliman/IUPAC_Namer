@@ -47,13 +47,13 @@ void drawCell(Node *n, int x, int y, int g, Camera *cam)
 	{
 		col = ORANGE;
 	}
-	else if(n==root)
-	{
-		col = BROWN;
-	}
 	else if(n==cursor)
 	{
 		col = RED;
+	}
+	else if(n==root)
+	{
+		col = BROWN;
 	}
 	else
 	{
