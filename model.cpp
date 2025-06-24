@@ -141,7 +141,7 @@ Node* insertModel(Node *at,int dir,int h)
     switch(dir)
 	{
         case UP:
-            if(!logicMap[normalizeY(y+1)][normalizeX(x)] && normalizedBoundariesY+1<MAP_ROW){
+            if(!logicMap[normalizeY(y+1)][normalizeX(x)] && (normalizedBoundariesY+1<MAP_ROW||normalizedBoundariesY == MAP_ROW-1 && normalizeY(y+1) >= 0)){
                 newN->coordinateX = x;
                 newN->coordinateY = y+1;
                 at->up = newN;
@@ -150,7 +150,7 @@ Node* insertModel(Node *at,int dir,int h)
             }
             break;
         case DOWN:
-            if(!logicMap[normalizeY(y-1)][normalizeX(x)]  && normalizedBoundariesY+1<MAP_ROW){
+            if(!logicMap[normalizeY(y-1)][normalizeX(x)]  && (normalizedBoundariesY+1<MAP_ROW||normalizedBoundariesY == MAP_ROW-1 && normalizeY(y-1) < MAP_ROW)){
                 newN->coordinateX = x;
                 newN->coordinateY = y-1;
                 at->down = newN;
@@ -159,7 +159,7 @@ Node* insertModel(Node *at,int dir,int h)
             }
             break;
         case LEFT:
-            if(!logicMap[normalizeY(y)][normalizeX(x-1)] && normalizedBoundariesX+1<MAP_COL){
+            if(!logicMap[normalizeY(y)][normalizeX(x-1)] && (normalizedBoundariesX+1<MAP_COL||normalizedBoundariesX == MAP_COL-1 && normalizeX(x-1) >= 0)){
                 newN->coordinateX = x-1;
                 newN->coordinateY = y;
                 at->left = newN;
@@ -168,7 +168,7 @@ Node* insertModel(Node *at,int dir,int h)
             }
             break;
         case RIGHT:
-            if(!logicMap[normalizeY(y)][normalizeX(x+1)] && normalizedBoundariesX+1<MAP_COL){
+            if(!logicMap[normalizeY(y)][normalizeX(x+1)] && (normalizedBoundariesX+1<MAP_COL||normalizedBoundariesX == MAP_COL-1 && normalizeX(x+1) < MAP_COL)){
                 newN->coordinateX = x+1;
                 newN->coordinateY = y;
                 at->right = newN;

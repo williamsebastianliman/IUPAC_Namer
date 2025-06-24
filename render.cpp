@@ -91,7 +91,7 @@ void drawCell(Node *n, int x, int y, int g, Camera *cam)
     printf("%d %d", n->coordinateX, n->coordinateY);
 	
     //Draw The Cell Connection To Other Cell
-    if (n->right && n->right != n->backtrack) 
+    if (n->right) 
 	{
         for (int bx = ox + CELL_WIDTH; bx <= ox + CELL_WIDTH + HORIZONTAL_GAP; ++bx) 
 		{
@@ -105,7 +105,7 @@ void drawCell(Node *n, int x, int y, int g, Camera *cam)
         }
     }
 	
-    if (n->left && n->left != n->backtrack) 
+    if (n->left) 
 	{
         for (int bx = ox - 1; bx >= ox - HORIZONTAL_GAP; --bx) 
 		{
@@ -119,7 +119,7 @@ void drawCell(Node *n, int x, int y, int g, Camera *cam)
         }
     }
 
-    if (n->up && n->up != n->backtrack) 
+    if (n->up) 
 	{
         for (int by = oy - 1; by >= oy - VERTICAL_GAP; --by) {
             int sx = midX + g;
@@ -131,7 +131,7 @@ void drawCell(Node *n, int x, int y, int g, Camera *cam)
         }
     }
 
-    if (n->down && n->down != n->backtrack) {
+    if (n->down) {
         for (int by = oy + CELL_HEIGHT; by <= oy + CELL_HEIGHT + VERTICAL_GAP; ++by) {
             int sx = midX + g;
             int sy = by + g;

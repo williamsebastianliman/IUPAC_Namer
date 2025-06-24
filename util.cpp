@@ -117,7 +117,7 @@ static char *readName(const char *filename, int carbonCount)
     for (i = 1; i <= carbonCount; i++) {
         if (fscanf(f, "%63s", buf) != 1) {
             fclose(f);
-            return NULL;
+            return "?";
         }
     }
     fclose(f);
@@ -335,16 +335,31 @@ void loadAllModel()
 
 char* getAlkaneName(int carbonCount) 
 {
-    return readName("alkane.txt", carbonCount);
+	char* alkane = readName("alkane.txt", carbonCount);
+	if(strcasecmp(alkane,"?")==0)
+	{
+		return "polyalkane";
+	}
+    return alkane;
 }
 
 char* getAlkylName(int carbonCount) 
 {
-    return readName("alkil.txt", carbonCount);
+	char* alkil = readName("alkil.txt", carbonCount);
+	if(strcasecmp(alkil,"?")==0)
+	{
+		return "polyalkyl";
+	}
+    return alkil;
 }
 char* getPrefix(int count)
 {
-	return readName("prefix.txt", count-1);
+	char* prefix = readName("prefix.txt", count-1);
+	if(strcasecmp(prefix,"?")==0)
+	{
+		return "poly";
+	}
+	return prefix;
 }
 
 int alkylNameToIndex(const char *alkylName) {
