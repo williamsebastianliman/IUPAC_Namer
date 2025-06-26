@@ -8,6 +8,13 @@
 
 extern Node *cursor;
 
+static void setConsoleCursorVisible(BOOL visible) {
+    HANDLE hOut = GetStdHandle(STD_OUTPUT_HANDLE);
+    CONSOLE_CURSOR_INFO ci;
+    GetConsoleCursorInfo(hOut, &ci);
+    ci.bVisible = visible;
+    SetConsoleCursorInfo(hOut, &ci);
+}
 static void gotoxy(int x, int y) 
 {
     COORD c = { (SHORT)x, (SHORT)y };
@@ -172,6 +179,7 @@ void clearCamera(Camera *cam) {
 //Render Visual In The Camera
 void renderCamera(Camera *cam) 
 {
+	setConsoleCursorVisible(false);
 	//Calculate Real Camera Height and Width
     int h = cam->cameraHeight * (CELL_HEIGHT  + VERTICAL_GAP);
     int w = cam->cameraWidth  * (CELL_WIDTH   + HORIZONTAL_GAP);

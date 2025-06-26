@@ -132,7 +132,24 @@ void moveCamera(Camera *cam)
 		}
         else if(k=='p')
         {
-        	break;
+        	char command[1001]; 
+			while(true)
+			{
+				clearLine(48);
+				gotoxy(0,48);
+				printf("Do You Really Want to Quit (Y/N): ");
+				scanf("%[^\n]", command);
+				getchar();
+				if(strcasecmp(command,"Y")==0||strcasecmp(command,"N")==0)
+				{
+					break;
+				}
+			}
+			if(strcasecmp(command,"Y")==0)
+			{
+				break;
+			}
+			clearLine(48);
 		}
         if(strchr("ijkl",k)){
             initMap();

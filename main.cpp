@@ -98,37 +98,46 @@ void relative_guide()
 	gotoxy(85,20);
 	printf("O       : Remove Model Annotation\n");
 	gotoxy(85,21);
-	printf("P       : Quit Workspace");
+	printf("P       : Quit Workspace\n");
+	gotoxy(85,22);
+	printf("R       : Remove Carbon\n");
 	gotoxy(85,23);
-	printf("-- Color Guide --");
-	gotoxy(85,24);
-	printf("Red    : Cursor");
+	printf("SPACE   : Focus Camera to Cursor\n");
+	
 	gotoxy(85,25);
-	printf("Brown  : Root");
+	printf("-- Color Guide --");
 	gotoxy(85,26);
-	printf("White  : Unannotated Carbon");
+	printf("Red    : Cursor");
 	gotoxy(85,27);
-	printf("Yellow : Deegre 1 Carbon");
+	printf("Brown  : Root");
 	gotoxy(85,28);
-	printf("Blue   : Deegre 2 Carbon");
+	printf("White  : Unannotated Carbon");
 	gotoxy(85,29);
-	printf("Green  : Deegre 3 Carbon");
+	printf("Yellow : Degree 1 Carbon");
 	gotoxy(85,30);
-	printf("Magenta: Deegre 4 Carbon");
+	printf("Blue   : Degree 2 Carbon");
 	gotoxy(85,31);
-	printf("Orange : Deegre 5 Carbon");
+	printf("Green  : Degree 3 Carbon");
+	gotoxy(85,32);
+	printf("Magenta: Degree 4 Carbon");
+	gotoxy(85,33);
+	printf("Orange : Degree 5 Carbon");
 }
 void main_layout()
 {
+	
 	relative_guide();
 	initMap();
 	initCoordinateTable();
     root = createNewNode(4);
     cursor = root;
+    
     computeBoundaries();
     loadModel();
 	prepareLoadedModel(root);
     focusCamera(cam);
+    cam->cameraX-=2;
+	cam->cameraY-=2;
     moveCamera(cam);
 }
 void existing_layout(int id)
@@ -168,6 +177,158 @@ void choose_save_file_menu()
 		printf("Index Need to Be Between 1-%d\n", modelCount);
 	}
 }
+#define RESET "\x1b[0m"
+#define BRIGHT_WHITE "\x1b[97m"
+#define BLUE "\x1b[34m"
+#define CYAN "\x1b[36m"
+#define WHITE "\x1b[37m"
+
+void clr() {
+  CONSOLE_CURSOR_INFO info;
+  info.dwSize = 100;
+  info.bVisible = FALSE;
+  COORD cursorPosition;
+  cursorPosition.X = 0;
+  cursorPosition.Y = 0;
+  SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), cursorPosition);
+  HANDLE consoleHandle = GetStdHandle(STD_OUTPUT_HANDLE);
+  SetConsoleCursorInfo(consoleHandle, &info);
+}
+
+void animateAscii() {
+  const char *asciiArt[] = {
+      "                                     *****#                             "
+      "       ",
+      "                           ****                  ,****                  "
+      "        ",
+      "                      **%   //*(((#####%%(####((((//    **(             "
+      "        ",
+      "                  **/  //((#%%&%&&&&&&%&&&&&&#&&&&&%(#(//   **          "
+      "        ",
+      "               %*   /(#(%&&&&&&&&&&&&&,,...&&&&&&&&&&&#&(#///  **       "
+      "        ",
+      "             **  /(#%&&&&&&&&&&&&&&,,,,,,,,...&&&&&#&&&&&&&%((/  **     "
+      "        ",
+      "           **  /(#&&&&&&&&&&&&&&&,,,,,,,,,,,,,..&&&&#&&&&&&&&&#(// **   "
+      "        ",
+      "          *  /(#&&&%#&&&&&&&&&,,,,,,,,,,,,,,,(((&&&&&&&&&&%%#&&&#(/  ** "
+      "        ",
+      "        ** *(#%%&&&&&&&&&&#&,,,,,,,#,,,,,,(((&&&&&&&&&&&&&&&&&&&&%#(/ "
+      "%*        ",
+      "       ** /(#&&&&&&&&&&&&,,,,,,,,,,,,,,,(((&&&&&&&&&&&&&&&&&&&&&&&&#(/  "
+      "*       ",
+      "      (* /(#&%#&&&&&&&&,,,,,,,,,,,,,,%((&&&&&,,,...&&&&&&&&&%&&&&##&#(/ "
+      "%*      ",
+      "      *  "
+      "(#&&%&&&&&&,,,,,,,,%,,,,,,(((&&&&&,,,,,,,(..%&&&&&&&&&&&&&&&#(/ *#     ",
+      "     ** "
+      "/(%&&&&&&&,,,,,,,,,,,,,,%((&&&&&,,,,,,,,,,,,,...&&&&&&&&&&&&&%(/  *    "
+      " ",
+      "     ** "
+      "/#%&&&&&&&&,,,,,,,,,,,,,,,(((&&&&,,,,,,,,,,,%,,(..%&&#&&&&&%&&#(  *    "
+      " ",
+      "     *  "
+      "(#&&&&&&&&&&&%,,,,,(,,,,,,,,(((&&&&,,,,,,,,,,,,,,,...#&&&&&&&&#(/ *    "
+      " ",
+      "     ** "
+      "/#%&&&&&&&&&&&&&%,,,,,,,,,,,,,,,,(((&&&&,%,,,,,,,,,,,,(..%&&&%&&#(  *   "
+      "  ",
+      "     ** "
+      "/(%&&&&&&&&&&&&&&&%,,,,,,,,,,(((&&&&&,,,%,,,,,,,,,,,(((&&&&&&%(/  *    "
+      " ",
+      "      *  "
+      "(#&&%&&&&&&&&&&&&&&&,,,,,%((%&&&&%,,,,,,,,,,,,,,(((&&&&&&&&&#(/ *      ",
+      "      /* /(#&##&&&&&&&&&&&&&&&&%(((&&&&&,,,,,,,,,,,,,%,(((&&%&&&&%#&%(/ "
+      "**      ",
+      "       ** /(#&&&&&&&&&&&&&&&&&&&&&&&&%,,,%,,,,,,,,,,(((&&&&&&&&&&&&%(/  "
+      "*       ",
+      "        ** .(#&&&&&&&&&&&&#&&&&&&&&,,,,,,,,,,,,,,,(((&&&&&&&&&&&&&#(/ "
+      "**        ",
+      "          *  /(%&&&%#&&&&&&&&&&&%,,,,,,,,,,,,,%(((&&&&&&&&&%#&&%%(/  ** "
+      "        ",
+      "           **  ((%&&&&&&&&&&&&&&&&,,,,,,,,,,,(((&&&&%&&&&&&&&&%#(/ **   "
+      "        ",
+      "             **  /(#%&&&&&&&&&&&&&&&&,,,,,(((&&&&&&#&&&&&&&%((/  **     "
+      "        ",
+      "                *#/(#(&&&&&&&&&&&&&&&,(((&&&&&&&&&&&%&(#/(/  **         "
+      "      ",
+      "                  ***  /*(#%%&&#&&&&&&%&&&&&&%&&&&&%(#((/   **          "
+      "        ",
+      "                      ***   ///((###%%%%%(%%###((((/    **              "
+      "        ",
+      "                           ****                  %***                   "
+      "       ",
+      "                                     #*****                             "
+      "         "};
+
+  int numLines = sizeof(asciiArt) / sizeof(asciiArt[0]);
+  int len = (int)strlen(asciiArt[0]);
+  int steps = (len + 1) / 2;
+
+  static char buffer[256];
+
+  for (int step = 0; step <= steps; step += 2) {
+    for (int i = 0; i < numLines; i++) {
+      memset(buffer, ' ', len);
+      buffer[len] = '\0';
+
+      for (int j = 0; j < step && j < len; j++) {
+        buffer[j] = asciiArt[i][j];
+        if (buffer[j] == '*') {
+          printf("%s%c", BRIGHT_WHITE, buffer[j]);
+        } else if (buffer[j] == '&') {
+          printf("%s%c", BLUE, buffer[j]);
+        } else if (buffer[j] == ',') {
+          printf("%s%c", CYAN, buffer[j]);
+        } else {
+          printf("%s%s%c", BRIGHT_WHITE, BRIGHT_WHITE, buffer[j]);
+        }
+      }
+      for (int j = step; j < len - step; j++) {
+        if (asciiArt[i][j] == ',') {
+          printf("%s%c", CYAN, asciiArt[i][j]);
+        } else {
+          printf("%s%s ", BRIGHT_WHITE, BRIGHT_WHITE);
+        }
+      }
+      for (int j = len - step; j < len; j++) {
+        if (j >= 0 && j < len) {
+          buffer[j] = asciiArt[i][j];
+          if (buffer[j] == '*') {
+            printf("%s%c", BRIGHT_WHITE, buffer[j]);
+          } else if (buffer[j] == '&') {
+            printf("%s%c", BLUE, buffer[j]);
+          } else if (buffer[j] == ',') {
+            printf("%s%c", CYAN, buffer[j]);
+          } else {
+            printf("%s%s%c", BRIGHT_WHITE, BRIGHT_WHITE, buffer[j]);
+          }
+        }
+      }
+      printf("%s\n", RESET);
+    }
+    if (step < steps) {
+      HANDLE hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
+      CONSOLE_SCREEN_BUFFER_INFO csbi;
+      GetConsoleScreenBufferInfo(hConsole, &csbi);
+      COORD pos = {0, csbi.dwCursorPosition.Y - numLines};
+      SetConsoleCursorPosition(hConsole, pos);
+    }
+    Sleep(10);
+  }
+
+  printf("\n");
+  printf("%s            "
+         "===========================================================\n",
+         WHITE);
+  printf("            |      Confront the challenges of learning and outgrow   "
+         " |\n");
+  printf("            |              the boundaries together ~ 24-2            "
+         " |\n");
+  printf("            "
+         "===========================================================%s\n",
+         RESET);
+}
 
 int main() {
 	cam = initCamera(0,0,5,4);
@@ -198,9 +359,23 @@ int main() {
 		else if(strcmp(command,"3") == 0)
 		{
 			system("cls");
-			printf("Thanks For Using The Program!...\n");
-			getchar();
-			break;
+			char command[1001]; 
+			while(true)
+			{
+				printf("Do You Really Want to Quit (Y/N): ");
+				scanf("%[^\n]", command);
+				getchar();
+				if(strcasecmp(command,"Y")==0||strcasecmp(command,"N")==0)
+				{
+					break;
+				}
+			}
+			if(strcasecmp(command,"Y")==0)
+			{
+				system("cls");
+				animateAscii();
+				break;
+			}
 		}
 		else
 		{
